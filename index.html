@@ -5,1654 +5,1744 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AgriRegistro - Contoterzista</title>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Meta tag iOS / PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AgriRegistro" />
+  <meta name="theme-color" content="#1e5631" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231e5631'/%3E%3Cpath d='M35 128h110M50 112c0-18 14-32 32-32s32 14 32 32' stroke='%23a7f3d0' stroke-width='10' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='66' cy='112' r='16' fill='%23ffffff'/%3E%3Ccircle cx='120' cy='118' r='10' fill='%23ffffff'/%3E%3Cpath d='M80 80V54h26l10 26' stroke='%23ffffff' stroke-width='9' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Leaflet.js CSS & JS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            agri: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              200: '#bbf7d0',
-              500: '#22c55e',
-              600: '#16a34a',
-              700: '#15803d',
-              800: '#166534',
-              900: '#14532d',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <style>
-    html, body {
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #f3f4f6;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --primary: #1e5631;
+      --primary-light: #2d7a46;
+      --accent: #e09f3e;
+      --bg: #f3f5f2;
+      --card: #ffffff;
+      --text: #1c2520;
+      --muted: #5c6b62;
+      --border: #dce3dd;
+      --danger: #c0392b;
+      --info: #1d6fa5;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(0,0,0,0.06);
+      --nav-h: 66px;
+      --header-h: 58px;
     }
 
-    /* Custom Leaflet overrides for high contrast outdoor use */
-    .leaflet-popup-content-wrapper {
-      border-radius: 14px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
-      padding: 0;
-      overflow: hidden;
-    }
-    .leaflet-popup-content {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
       margin: 0;
-      min-width: 220px;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100%;
     }
-    .leaflet-container {
-      font-family: 'Inter', system-ui, sans-serif;
-      z-index: 10;
+
+    /* Header */
+    .app-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
-    .draw-vertex-icon {
-      width: 14px;
-      height: 14px;
-      background-color: #ffffff;
-      border: 3px solid #16a34a;
+    .app-header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-timer-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #c0392b;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      animation: pulse 1.6s infinite;
+    }
+    .header-timer-badge.show { display: flex; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    /* Main Content */
+    .app-main {
+      padding-top: var(--header-h);
+      padding-bottom: calc(var(--nav-h) + 16px);
+      min-height: 100vh;
+    }
+    .tab-pane { display: none; padding: 12px; max-width: 900px; margin: 0 auto; }
+    .tab-pane.active { display: block; }
+    .tab-pane.map-pane { padding: 0; max-width: 100%; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 2px rgba(45,122,70,0.15);
+    }
+    textarea { resize: vertical; min-height: 64px; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e8eee9; color: var(--primary); }
+    .btn-accent { background: var(--accent); color: #1c2520; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-info { background: var(--info); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+    /* Map */
+    #map-container {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - var(--header-h) - var(--nav-h));
+    }
+    #map { width: 100%; height: 100%; z-index: 1; }
+
+    .map-toolbar {
+      position: absolute;
+      top: 10px; left: 10px; right: 10px;
+      z-index: 500;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .map-toolbar .btn {
+      pointer-events: auto;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+      font-size: 12px;
+      padding: 8px 10px;
+    }
+    .map-status-bar {
+      position: absolute;
+      bottom: 14px; left: 10px; right: 10px;
+      z-index: 500;
+      background: rgba(255,255,255,0.95);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .map-status-bar.show { display: flex; }
+
+    /* Pills & Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e6efe8;
+      color: var(--primary);
+    }
+    .badge-warn { background: #fdf0d5; color: #9c6500; }
+    .badge-danger { background: #fdecea; color: var(--danger); }
+    .badge-info { background: #e6f2fa; color: var(--info); }
+
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Timer Display */
+    .timer-box {
+      text-align: center;
+      padding: 16px 10px;
+      background: linear-gradient(135deg, #1e5631, #2d7a46);
+      color: #fff;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+    .timer-clock {
+      font-size: 40px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+      margin: 4px 0 8px 0;
+    }
+    .timer-sub { font-size: 12px; opacity: 0.9; }
+
+    .field-check-list {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      margin-bottom: 10px;
+      background: #fafcfa;
+    }
+    .field-check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-bottom: 1px solid #ebf0ec;
+      cursor: pointer;
+    }
+    .field-check-item:last-child { border-bottom: none; }
+    .field-check-item input[type="checkbox"] {
+      width: 20px; height: 20px; margin: 0; accent-color: var(--primary);
+    }
+
+    /* List Items */
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .list-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .list-item-title { font-weight: 700; font-size: 15px; }
+    .list-item-meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .list-item-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 1000;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      padding: 4px 2px;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-dot {
+      display: none;
+      position: absolute;
+      top: 8px; right: 24%;
+      width: 9px; height: 9px;
       border-radius: 50%;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      background: #c0392b;
     }
-    .draw-vertex-first {
-      background-color: #facc15;
-      border-color: #14532d;
-      width: 16px;
-      height: 16px;
+    .nav-dot.show { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 2000;
+      align-items: flex-end;
+      justify-content: center;
     }
-    .no-scrollbar::-webkit-scrollbar {
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      box-shadow: 0 -6px 24px rgba(0,0,0,0.22);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { margin: 0; font-size: 17px; color: var(--primary); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: calc(var(--header-h) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c2520;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 3000;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      white-space: nowrap;
+    }
+    #toast.show { display: block; }
+
+    .inline-box {
+      background: #f0f6f1;
+      border: 1px dashed var(--primary-light);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
       display: none;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    /* Safe area padding for mobile bottom nav */
-    .pb-safe {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
+    .inline-box.show { display: block; }
   </style>
 </head>
-<body class="flex flex-col h-screen overflow-hidden text-gray-900">
+<body>
 
-  <!-- HEADER (Desktop & Mobile) -->
-  <header class="bg-agri-800 text-white shadow-md z-30 flex-shrink-0">
-    <div class="max-w-7xl mx-auto px-4 h-14 md:h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-agri-600 flex items-center justify-center shadow-inner border border-agri-500">
-          <i class="fa-solid fa-tractor text-lg text-white"></i>
-        </div>
-        <div>
-          <h1 class="font-extrabold text-base md:text-lg leading-tight tracking-tight">AgriRegistro</h1>
-          <p class="text-[11px] text-agri-100 leading-none font-medium">Gestione Contoterzista</p>
-        </div>
-      </div>
-
-      <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-1 bg-agri-900/50 p-1 rounded-xl">
-        <button data-tab="mappa" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
-          <i class="fa-solid fa-map-location-dot"></i> Mappa
-        </button>
-        <button data-tab="campi" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
-          <i class="fa-solid fa-draw-polygon"></i> Campi
-        </button>
-        <button data-tab="lavorazioni" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
-          <i class="fa-solid fa-clock"></i> Lavorazioni
-        </button>
-        <button data-tab="riepilogo" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
-          <i class="fa-solid fa-chart-pie"></i> Riepilogo
-        </button>
-      </nav>
-
-      <!-- Quick Action Button -->
-      <button id="btn-quick-work" class="bg-amber-400 hover:bg-amber-300 active:bg-amber-500 text-gray-900 font-bold text-xs md:text-sm px-3 py-2 rounded-xl shadow flex items-center gap-1.5 transition">
-        <i class="fa-solid fa-plus"></i>
-        <span class="hidden sm:inline">Registra Lavoro</span>
-        <span class="sm:hidden">Lavoro</span>
-      </button>
+  <!-- Header -->
+  <header class="app-header">
+    <h1>🚜 AgriRegistro</h1>
+    <div id="headerTimerBadge" class="header-timer-badge" onclick="switchTab('timer')">
+      <span>●</span>
+      <span id="headerTimerText">00:00:00</span>
     </div>
   </header>
 
-  <!-- MAIN CONTENT AREA -->
-  <main class="flex-1 relative overflow-hidden">
+  <div id="toast"></div>
 
-    <!-- ==================== TAB 1: MAPPA ==================== -->
-    <section id="tab-mappa" class="tab-panel absolute inset-0 flex flex-col">
-      <div id="map" class="flex-1 w-full h-full bg-gray-800"></div>
+  <!-- Main -->
+  <main class="app-main">
 
-      <!-- Map Top-Right Controls -->
-      <div class="absolute top-3 right-3 z-20 flex flex-col gap-2">
-        <button id="btn-toggle-layer" title="Cambia vista Mappa / Satellite" class="bg-white hover:bg-gray-50 active:bg-gray-100 text-gray-800 font-semibold text-xs px-3 py-2.5 rounded-xl shadow-lg border border-gray-200 flex items-center gap-2 transition">
-          <i class="fa-solid fa-layer-group text-agri-700 text-sm"></i>
-          <span id="layer-label">Stradale</span>
-        </button>
-        <button id="btn-locate-me" title="La mia posizione GPS" class="bg-white hover:bg-gray-50 active:bg-gray-100 text-gray-800 font-semibold text-xs px-3 py-2.5 rounded-xl shadow-lg border border-gray-200 flex items-center gap-2 transition">
-          <i class="fa-solid fa-location-crosshairs text-blue-600 text-sm"></i>
-          <span>GPS</span>
-        </button>
-      </div>
-
-      <!-- Map Top-Left Start Draw Button (when NOT drawing) -->
-      <div id="map-idle-controls" class="absolute top-3 left-3 z-20 flex flex-col gap-2">
-        <button id="btn-start-draw" class="bg-agri-700 hover:bg-agri-600 active:bg-agri-800 text-white font-bold text-sm px-4 py-3 rounded-xl shadow-lg border border-agri-500 flex items-center gap-2 transition">
-          <i class="fa-solid fa-draw-polygon text-base"></i>
-          <span>Disegna nuovo campo</span>
-        </button>
-      </div>
-
-      <!-- Drawing Toolbar Overlay (when DRAWING) -->
-      <div id="map-draw-controls" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-md bg-gray-900/95 text-white rounded-2xl shadow-2xl p-3.5 border border-gray-700 backdrop-blur-sm">
-        <div class="flex items-center justify-between mb-2.5">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-            <span class="font-bold text-sm">Modalità disegno campo</span>
-          </div>
-          <span id="draw-points-count" class="text-xs font-semibold bg-gray-800 px-2.5 py-0.5 rounded-full text-gray-300">0 punti</span>
+    <!-- TAB 1: MAPPA -->
+    <section id="tab-map" class="tab-pane map-pane active">
+      <div id="map-container">
+        <div id="map"></div>
+        <div class="map-toolbar">
+          <button class="btn btn-primary" onclick="startManualDraw()">✏️ Disegna</button>
+          <button class="btn btn-info" onclick="centerOnGPS()">📍 GPS</button>
+          <button class="btn btn-accent" id="btnTrackGPS" onclick="toggleTrackGPS()">🛰️ Traccia GPS</button>
+          <button class="btn btn-secondary" id="btnAutoGPS" onclick="toggleAutoGPS()">Auto-GPS: OFF</button>
         </div>
 
-        <div class="bg-gray-800 rounded-xl p-2.5 mb-3 flex items-center justify-around text-center">
+        <div id="mapStatusBar" class="map-status-bar">
           <div>
-            <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Superficie</p>
-            <p class="text-lg font-extrabold text-agri-500 leading-tight"><span id="draw-area-ha">0.00</span> <span class="text-xs font-semibold text-gray-300">ha</span></p>
+            <strong id="mapStatusTitle">Disegno campo</strong>
+            <div id="mapStatusSub" style="font-size:12px;color:#5c6b62;">Tocca la mappa per aggiungere vertici</div>
           </div>
-          <div class="h-7 w-px bg-gray-700"></div>
-          <div>
-            <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Pertiche Mil.</p>
-            <p class="text-lg font-extrabold text-amber-400 leading-tight"><span id="draw-area-pm">0.0</span> <span class="text-xs font-semibold text-gray-300">p.m.</span></p>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-outline" onclick="undoLastPoint()">↩</button>
+            <button class="btn btn-sm btn-danger" onclick="cancelDraw()">Annulla</button>
+            <button class="btn btn-sm btn-primary" onclick="finishDraw()">💾 Salva</button>
           </div>
-          <div class="h-7 w-px bg-gray-700"></div>
-          <div>
-            <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Metri q.</p>
-            <p class="text-sm font-bold text-white leading-tight"><span id="draw-area-mq">0</span></p>
-          </div>
-        </div>
-
-        <p class="text-xs text-gray-300 text-center mb-3">Tocca la mappa per aggiungere i vertici del confine del campo.</p>
-
-        <div class="grid grid-cols-3 gap-2">
-          <button id="btn-draw-undo" class="bg-gray-700 hover:bg-gray-600 active:bg-gray-800 text-white font-semibold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
-            <i class="fa-solid fa-rotate-left"></i> Annulla pt
-          </button>
-          <button id="btn-draw-cancel" class="bg-red-600/90 hover:bg-red-500 active:bg-red-700 text-white font-semibold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
-            <i class="fa-solid fa-xmark"></i> Esci
-          </button>
-          <button id="btn-draw-save" class="bg-agri-600 hover:bg-agri-500 active:bg-agri-700 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed" disabled>
-            <i class="fa-solid fa-check"></i> Salva
-          </button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: CAMPI ==================== -->
-    <section id="tab-campi" class="tab-panel hidden absolute inset-0 overflow-y-auto bg-gray-100">
-      <div class="max-w-5xl mx-auto p-4 pb-24 md:pb-8 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- TAB 2: TIMER ATTIVITÀ -->
+    <section id="tab-timer" class="tab-pane">
+      <div class="timer-box">
+        <div class="timer-sub" id="timerStatusLabel">Pronto per iniziare la lavorazione</div>
+        <div class="timer-clock" id="timerClock">00:00:00</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-accent" id="btnTimerStart" onclick="startOrResumeTimer()">▶ Avvia Timer</button>
+          <button class="btn btn-secondary" id="btnTimerPause" onclick="pauseTimer()" style="display:none;">⏸ Pausa</button>
+          <button class="btn btn-danger" id="btnTimerStop" onclick="openFinishTimerModal()" style="display:none;">⏹ Termina e Salva</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Dettagli attività in corso</span>
+          <button class="btn btn-sm btn-outline" onclick="resetTimerConfirm()">Azzera</button>
+        </div>
+
+        <label>Cliente</label>
+        <input type="text" id="timerClient" list="clientsDatalist" placeholder="Es. Azienda Rossi" oninput="saveTimerDraft(); renderTimerFieldList();" />
+        <datalist id="clientsDatalist"></datalist>
+
+        <div class="row-2">
           <div>
-            <h2 class="text-xl font-extrabold text-gray-900">I tuoi Campi</h2>
-            <p class="text-xs text-gray-600 font-medium">Gestisci i terreni dei clienti, superfici e ore accumulate</p>
+            <label>Lavorazione</label>
+            <select id="timerTask" onchange="saveTimerDraft()">
+              <option>Aratura</option>
+              <option>Erpicatura</option>
+              <option>Semina</option>
+              <option>Concimazione</option>
+              <option>Diserbo / Trattamento</option>
+              <option>Sarchiatura</option>
+              <option>Trinciatura</option>
+              <option>Fienagione / Pressatura</option>
+              <option>Trebbiatura / Raccolta</option>
+              <option>Trasporto</option>
+              <option>Altro</option>
+            </select>
           </div>
-          <button id="btn-add-field-manual" class="bg-agri-700 hover:bg-agri-600 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2 transition">
-            <i class="fa-solid fa-plus"></i> Aggiungi Campo Manuale
-          </button>
+          <div>
+            <label>Data inizio</label>
+            <input type="date" id="timerDate" onchange="saveTimerDraft()" />
+          </div>
         </div>
 
-        <!-- Filters -->
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="relative">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
-            <input id="filter-fields-search" type="text" placeholder="Cerca nome campo, coltura o note..." class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agri-600" />
+        <div class="row-2">
+          <div>
+            <label>Mezzo utilizzato</label>
+            <select id="timerMachine" onchange="saveTimerDraft()"></select>
           </div>
-          <select id="filter-fields-client" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-agri-600">
-            <option value="">Tutti i clienti</option>
-          </select>
+          <div>
+            <label>Attrezzo collegato</label>
+            <select id="timerImplement" onchange="saveTimerDraft()"></select>
+          </div>
         </div>
 
-        <!-- Fields List Container -->
-        <div id="fields-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label style="margin:0;">Campi lavorati (puoi aggiungerne anche mentre il timer va)</label>
+          <button class="btn btn-sm btn-secondary" onclick="toggleInlineField()">+ Nuovo Campo</button>
+        </div>
+
+        <!-- Aggiunta rapida campo inline -->
+        <div id="inlineNewFieldBox" class="inline-box">
+          <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:6px;">Aggiungi campo al volo</div>
+          <div class="row-2">
+            <input type="text" id="inlineFieldName" placeholder="Nome campo (es. Via Lunga)" />
+            <input type="number" step="0.01" id="inlineFieldPertiche" placeholder="Pertiche" />
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-primary" onclick="saveInlineField()">Aggiungi e seleziona</button>
+            <button class="btn btn-sm btn-outline" onclick="toggleInlineField()">Chiudi</button>
+          </div>
+        </div>
+
+        <div id="timerFieldList" class="field-check-list"></div>
+        <div id="timerSelectedSummary" style="font-size:12px;color:var(--primary);font-weight:700;margin-bottom:10px;">
+          Nessun campo selezionato
+        </div>
+
+        <label>Note lavorazione</label>
+        <textarea id="timerNotes" placeholder="Es. terreno bagnato nella parte bassa, 2 passate..." oninput="saveTimerDraft()"></textarea>
       </div>
     </section>
 
-    <!-- ==================== TAB 3: LAVORAZIONI ==================== -->
-    <section id="tab-lavorazioni" class="tab-panel hidden absolute inset-0 overflow-y-auto bg-gray-100">
-      <div class="max-w-5xl mx-auto p-4 pb-24 md:pb-8 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-extrabold text-gray-900">Registro Lavorazioni e Ore</h2>
-            <p class="text-xs text-gray-600 font-medium">Storico completo degli interventi effettuati per cliente e campo</p>
-          </div>
-          <button id="btn-add-work-main" class="bg-amber-400 hover:bg-amber-300 text-gray-900 font-bold text-sm px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2 transition">
-            <i class="fa-solid fa-plus"></i> Nuova Lavorazione
-          </button>
+    <!-- TAB 3: CAMPI -->
+    <section id="tab-fields" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>I miei Campi</span>
+          <button class="btn btn-sm btn-primary" onclick="openFieldModal()">+ Nuovo Campo</button>
         </div>
-
-        <!-- Filters -->
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="relative">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
-            <input id="filter-works-search" type="text" placeholder="Cerca lavorazione, mezzo, note..." class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agri-600" />
-          </div>
-          <select id="filter-works-client" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-agri-600">
-            <option value="">Tutti i clienti</option>
-          </select>
-          <select id="filter-works-field" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-agri-600">
-            <option value="">Tutti i campi</option>
-          </select>
-        </div>
-
-        <!-- Works List Container -->
-        <div id="works-list" class="space-y-3"></div>
+        <input type="text" id="fieldSearch" placeholder="Cerca per cliente, nome campo o località..." oninput="renderFieldsList()" />
+        <div id="fieldsList"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: RIEPILOGO ==================== -->
-    <section id="tab-riepilogo" class="tab-panel hidden absolute inset-0 overflow-y-auto bg-gray-100">
-      <div class="max-w-5xl mx-auto p-4 pb-24 md:pb-8 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-extrabold text-gray-900">Riepilogo e Report</h2>
-            <p class="text-xs text-gray-600 font-medium">Statistiche aggregate, esportazione Excel/CSV e backup dati</p>
-          </div>
-          <button id="btn-export-csv" class="bg-agri-700 hover:bg-agri-600 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2 transition">
-            <i class="fa-solid fa-file-csv text-base"></i> Esporta CSV (Excel)
-          </button>
+    <!-- TAB 4: MEZZI E ATTREZZI -->
+    <section id="tab-fleet" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Mezzi e Attrezzi</span>
+          <button class="btn btn-sm btn-primary" onclick="openFleetModal()">+ Aggiungi</button>
         </div>
-
-        <!-- KPI Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Ore Totali</span>
-              <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
-            </div>
-            <p id="kpi-hours" class="text-2xl md:text-3xl font-extrabold text-gray-900">0.0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Ettari Mappati</span>
-              <span class="w-8 h-8 rounded-lg bg-agri-100 text-agri-700 flex items-center justify-center"><i class="fa-solid fa-draw-polygon"></i></span>
-            </div>
-            <p id="kpi-hectares" class="text-2xl md:text-3xl font-extrabold text-gray-900">0.00</p>
-            <p id="kpi-pertiche" class="text-xs font-medium text-gray-500 mt-0.5">0.0 pertiche mil.</p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Clienti</span>
-              <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
-            </div>
-            <p id="kpi-clients" class="text-2xl md:text-3xl font-extrabold text-gray-900">0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Lavorazioni</span>
-              <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-tractor"></i></span>
-            </div>
-            <p id="kpi-works" class="text-2xl md:text-3xl font-extrabold text-gray-900">0</p>
-          </div>
+        <input type="text" id="fleetSearch" placeholder="Cerca nome, targa o codice..." oninput="renderFleetList()" />
+        <div class="chip-group" id="fleetFilters">
+          <button class="chip active" data-filter="all" onclick="setFleetFilter('all', this)">Tutti</button>
+          <button class="chip" data-filter="mezzo" onclick="setFleetFilter('mezzo', this)">Solo Mezzi</button>
+          <button class="chip" data-filter="attrezzo" onclick="setFleetFilter('attrezzo', this)">Solo Attrezzi</button>
+          <button class="chip" data-filter="manutenzione" onclick="setFleetFilter('manutenzione', this)">In manutenzione</button>
         </div>
+        <div id="fleetList"></div>
+      </div>
+    </section>
 
-        <!-- Tables -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Ore per Cliente -->
-          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
-              <i class="fa-solid fa-user-tie text-agri-700"></i>
-              <h3 class="font-bold text-sm text-gray-900">Ore per Cliente</h3>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left">
-                <thead class="bg-gray-50/70 text-xs uppercase text-gray-500 font-semibold border-b border-gray-200">
-                  <tr>
-                    <th class="px-4 py-2.5">Cliente</th>
-                    <th class="px-4 py-2.5 text-center">Campi</th>
-                    <th class="px-4 py-2.5 text-right">Ore</th>
-                  </tr>
-                </thead>
-                <tbody id="table-hours-client" class="divide-y divide-gray-100"></tbody>
-              </table>
-            </div>
-          </div>
+    <!-- TAB 5: STORICO & RIEPILOGO -->
+    <section id="tab-logs" class="tab-pane">
+      <div class="card">
+        <div class="card-title">Unità di misura superficie</div>
+        <select id="perticaSelect" onchange="changePerticaUnit()" style="margin-bottom:0;">
+          <option value="milanese">Pertica milanese (654,52 m²)</option>
+          <option value="lodigiana">Pertica lodigiana (716,52 m²)</option>
+          <option value="pavese">Pertica pavese (769,79 m²)</option>
+        </select>
+      </div>
 
-          <!-- Ore per tipo di Lavorazione -->
-          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
-              <i class="fa-solid fa-list-check text-agri-700"></i>
-              <h3 class="font-bold text-sm text-gray-900">Ore per tipo di Lavorazione</h3>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left">
-                <thead class="bg-gray-50/70 text-xs uppercase text-gray-500 font-semibold border-b border-gray-200">
-                  <tr>
-                    <th class="px-4 py-2.5">Lavorazione</th>
-                    <th class="px-4 py-2.5 text-center">Interventi</th>
-                    <th class="px-4 py-2.5 text-right">Ore</th>
-                  </tr>
-                </thead>
-                <tbody id="table-hours-type" class="divide-y divide-gray-100"></tbody>
-              </table>
-            </div>
-          </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Storico Lavorazioni</span>
+          <button class="btn btn-sm btn-primary" onclick="openLogModal()">+ Registra</button>
         </div>
+        <input type="text" id="logSearch" placeholder="Filtra per cliente, lavorazione o mezzo..." oninput="renderLogsList()" />
+        <div id="logsList"></div>
+      </div>
 
-        <!-- Backup & Restore JSON -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
-          <h3 class="font-bold text-sm text-gray-900 mb-1 flex items-center gap-2">
-            <i class="fa-solid fa-shield-halved text-agri-700"></i> Backup e Ripristino Dati
-          </h3>
-          <p class="text-xs text-gray-600 mb-3">Tutti i dati sono salvati automaticamente in questo browser. Salva periodicamente un backup JSON per sicurezza o per trasferirli su un altro dispositivo.</p>
-          <div class="flex flex-wrap gap-2.5">
-            <button id="btn-backup-json" class="bg-gray-800 hover:bg-gray-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
-              <i class="fa-solid fa-download"></i> Scarica Backup JSON
-            </button>
-            <label class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer transition">
-              <i class="fa-solid fa-upload"></i> Ripristina da JSON
-              <input id="input-restore-json" type="file" accept=".json,application/json" class="hidden" />
-            </label>
-          </div>
+      <div class="card">
+        <div class="card-title">Riepilogo per Cliente</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Campi</th>
+                <th id="thPerticaLabel">Pertiche</th>
+                <th>Ore</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Esporta e Backup</div>
+        <div class="row-2">
+          <button class="btn btn-primary" onclick="exportCSV()">📊 Esporta CSV</button>
+          <button class="btn btn-secondary" onclick="exportJSON()">💾 Backup JSON</button>
+        </div>
+        <div style="margin-top:8px;">
+          <label for="importJsonFile" class="btn btn-outline btn-block" style="cursor:pointer;">📂 Ripristina da Backup JSON</label>
+          <input type="file" id="importJsonFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- MOBILE BOTTOM NAVIGATION -->
-  <nav class="md:hidden bg-white border-t border-gray-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] z-30 flex-shrink-0 pb-safe">
-    <div class="grid grid-cols-4 h-16">
-      <button data-tab="mappa" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-xs font-semibold transition">
-        <i class="fa-solid fa-map-location-dot text-lg"></i>
-        <span>Mappa</span>
-      </button>
-      <button data-tab="campi" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-xs font-semibold transition">
-        <i class="fa-solid fa-draw-polygon text-lg"></i>
-        <span>Campi</span>
-      </button>
-      <button data-tab="lavorazioni" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-xs font-semibold transition">
-        <i class="fa-solid fa-clock text-lg"></i>
-        <span>Lavorazioni</span>
-      </button>
-      <button data-tab="riepilogo" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-xs font-semibold transition">
-        <i class="fa-solid fa-chart-pie text-lg"></i>
-        <span>Riepilogo</span>
-      </button>
-    </div>
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="map" onclick="switchTab('map')">
+      <span class="ico">🗺️</span><span>Mappa</span>
+    </button>
+    <button class="nav-btn" data-tab="timer" onclick="switchTab('timer')">
+      <span class="ico">⏱️</span><span>Attività</span>
+      <span id="navTimerDot" class="nav-dot"></span>
+    </button>
+    <button class="nav-btn" data-tab="fields" onclick="switchTab('fields')">
+      <span class="ico">🌾</span><span>Campi</span>
+    </button>
+    <button class="nav-btn" data-tab="fleet" onclick="switchTab('fleet')">
+      <span class="ico">🚜</span><span>Mezzi</span>
+    </button>
+    <button class="nav-btn" data-tab="logs" onclick="switchTab('logs')">
+      <span class="ico">📋</span><span>Riepilogo</span>
+    </button>
   </nav>
 
-  <!-- ==================== MODAL: SALVA / MODIFICA CAMPO ==================== -->
-  <div id="modal-field" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="bg-agri-800 text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 id="modal-field-title" class="font-bold text-base flex items-center gap-2">
-          <i class="fa-solid fa-draw-polygon"></i> Salva Campo
-        </h3>
-        <button id="btn-close-field-modal" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+  <!-- MODAL: CAMPO -->
+  <div id="fieldModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="fieldModalTitle">Nuovo Campo</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('fieldModal')">✕</button>
       </div>
-      <form id="form-field" class="p-5 space-y-4 overflow-y-auto">
-        <input type="hidden" id="field-id" />
-
+      <input type="hidden" id="fId" />
+      <label>Cliente *</label>
+      <input type="text" id="fClient" list="clientsDatalist" placeholder="Es. Azienda Agricola Rossi" />
+      <label>Nome Campo *</label>
+      <input type="text" id="fName" placeholder="Es. Campo Canale" />
+      <label>Località / Coltura</label>
+      <input type="text" id="fCrop" placeholder="Es. Mais / Sant'Angelo" />
+      <div class="row-2">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Nome Campo *</label>
-          <input id="field-name" type="text" required placeholder="es. Campo Via Lunga" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agri-600" />
+          <label id="fPerticheLabel">Superficie (Pertiche)</label>
+          <input type="number" step="0.01" id="fPertiche" oninput="syncAreaFromPertiche()" placeholder="0.00" />
         </div>
-
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Cliente *</label>
-          <input id="field-client" type="text" list="clients-datalist" required placeholder="Scrivi o scegli un cliente..." class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agri-600" />
-          <datalist id="clients-datalist"></datalist>
+          <label>Superficie (Ettari)</label>
+          <input type="number" step="0.0001" id="fHectares" oninput="syncAreaFromHectares()" placeholder="0.0000" />
         </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Superficie (ha) *</label>
-            <input id="field-area-ha" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-agri-600" />
-            <p id="field-area-hint" class="text-[11px] text-gray-500 mt-1">≈ 0.0 pertiche mil.</p>
-          </div>
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Colore bordo</label>
-            <div class="flex items-center gap-2 h-[42px]">
-              <input id="field-color" type="color" value="#22c55e" class="w-12 h-10 rounded-lg border border-gray-300 cursor-pointer bg-white p-0.5" />
-              <div class="flex gap-1.5">
-                <button type="button" data-color="#22c55e" class="color-preset w-6 h-6 rounded-full bg-[#22c55e] border-2 border-white shadow"></button>
-                <button type="button" data-color="#facc15" class="color-preset w-6 h-6 rounded-full bg-[#facc15] border-2 border-white shadow"></button>
-                <button type="button" data-color="#3b82f6" class="color-preset w-6 h-6 rounded-full bg-[#3b82f6] border-2 border-white shadow"></button>
-                <button type="button" data-color="#ef4444" class="color-preset w-6 h-6 rounded-full bg-[#ef4444] border-2 border-white shadow"></button>
-                <button type="button" data-color="#a855f7" class="color-preset w-6 h-6 rounded-full bg-[#a855f7] border-2 border-white shadow"></button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Coltura / Note</label>
-          <textarea id="field-notes" rows="2" placeholder="es. Mais da granella, ingresso dal cancello nord..." class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agri-600"></textarea>
-        </div>
-
-        <div class="pt-2 flex gap-2.5">
-          <button type="button" id="btn-cancel-field-modal" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-sm py-3 rounded-xl transition">Annulla</button>
-          <button type="submit" class="flex-1 bg-agri-700 hover:bg-agri-600 text-white font-bold text-sm py-3 rounded-xl shadow transition">Salva Campo</button>
-        </div>
-      </form>
+      </div>
+      <label>Note</label>
+      <textarea id="fNotes" placeholder="Accesso, fossi, ostacoli..."></textarea>
+      <div class="row-2">
+        <button class="btn btn-outline" onclick="closeModal('fieldModal')">Annulla</button>
+        <button class="btn btn-primary" onclick="saveField()">Salva Campo</button>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: NUOVA / MODIFICA LAVORAZIONE ==================== -->
-  <div id="modal-work" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="bg-gray-900 text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 id="modal-work-title" class="font-bold text-base flex items-center gap-2">
-          <i class="fa-solid fa-clock text-amber-400"></i> Registra Lavorazione
-        </h3>
-        <button id="btn-close-work-modal" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+  <!-- MODAL: MEZZO / ATTREZZO -->
+  <div id="fleetModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="fleetModalTitle">Nuovo Mezzo / Attrezzo</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('fleetModal')">✕</button>
       </div>
-      <form id="form-work" class="p-5 space-y-4 overflow-y-auto">
-        <input type="hidden" id="work-id" />
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Data *</label>
-            <input id="work-date" type="date" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agri-600" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Ore lavorate *</label>
-            <input id="work-hours" type="number" step="0.25" min="0.25" required placeholder="es. 2.5" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-agri-600" />
-          </div>
-        </div>
-
+      <input type="hidden" id="flId" />
+      <div class="row-2">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Cliente *</label>
-          <select id="work-client" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-agri-600">
-            <option value="">Seleziona cliente...</option>
+          <label>Tipo</label>
+          <select id="flType" onchange="toggleFleetFields()">
+            <option value="mezzo">Mezzo (Trattore / Macchina)</option>
+            <option value="attrezzo">Attrezzo / Implement</option>
           </select>
         </div>
-
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Campo *</label>
-          <select id="work-field" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-agri-600">
-            <option value="">Seleziona prima un cliente...</option>
+          <label>Stato</label>
+          <select id="flStatus">
+            <option value="Operativo">Operativo</option>
+            <option value="In manutenzione">In manutenzione</option>
+            <option value="Fermo">Fermo</option>
           </select>
         </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Lavorazione *</label>
-            <select id="work-type" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-agri-600">
-              <option value="Aratura">Aratura</option>
-              <option value="Erpicatura">Erpicatura</option>
-              <option value="Semina">Semina</option>
-              <option value="Fresatura">Fresatura</option>
-              <option value="Trattamento">Trattamento</option>
-              <option value="Concimazione">Concimazione</option>
-              <option value="Trebbiatura">Trebbiatura</option>
-              <option value="Pressatura">Pressatura</option>
-              <option value="Trasporto">Trasporto</option>
-              <option value="Altro">Altro</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Mezzo (opz.)</label>
-            <input id="work-machine" type="text" placeholder="es. JD 6155R" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agri-600" />
-          </div>
-        </div>
-
+      </div>
+      <label>Nome / Modello *</label>
+      <input type="text" id="flName" placeholder="Es. John Deere 6155R / Erpice Maschio" />
+      <div class="row-2">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Note</label>
-          <textarea id="work-notes" rows="2" placeholder="Dettagli, prodotti usati, condizioni terreno..." class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agri-600"></textarea>
+          <label>Categoria</label>
+          <input type="text" id="flCategory" placeholder="Es. Trattore, Trebbia, Aratro..." />
         </div>
-
-        <div class="pt-2 flex gap-2.5">
-          <button type="button" id="btn-cancel-work-modal" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-sm py-3 rounded-xl transition">Annulla</button>
-          <button type="submit" class="flex-1 bg-amber-400 hover:bg-amber-300 text-gray-900 font-bold text-sm py-3 rounded-xl shadow transition">Salva Lavorazione</button>
+        <div>
+          <label>Targa / Codice</label>
+          <input type="text" id="flCode" placeholder="Es. AA123BB" />
         </div>
-      </form>
+      </div>
+      <div id="flMezzoExtra" class="row-3">
+        <div>
+          <label>Anno</label>
+          <input type="number" id="flYear" placeholder="2022" />
+        </div>
+        <div>
+          <label>Potenza (CV)</label>
+          <input type="number" id="flPower" placeholder="155" />
+        </div>
+        <div>
+          <label>Ore motore</label>
+          <input type="number" step="0.1" id="flHours" placeholder="0" />
+        </div>
+      </div>
+      <div id="flAttrezzoExtra" style="display:none;">
+        <label>Larghezza lavoro (m)</label>
+        <input type="number" step="0.1" id="flWidth" placeholder="Es. 3.0" />
+      </div>
+      <label>Note / Manutenzione</label>
+      <textarea id="flNotes" placeholder="Es. cambio olio a 2500h..."></textarea>
+      <div class="row-2">
+        <button class="btn btn-outline" onclick="closeModal('fleetModal')">Annulla</button>
+        <button class="btn btn-primary" onclick="saveFleetItem()">Salva</button>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: CONFERMA ELIMINAZIONE (NO confirm()) ==================== -->
-  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl p-5 text-center">
-      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3">
-        <i class="fa-solid fa-trash-can text-xl"></i>
+  <!-- MODAL: LAVORAZIONE -->
+  <div id="logModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="logModalTitle">Registra Lavorazione</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('logModal')">✕</button>
       </div>
-      <h3 class="font-bold text-base text-gray-900 mb-1" id="confirm-title">Conferma eliminazione</h3>
-      <p class="text-xs text-gray-600 mb-5" id="confirm-message">Sei sicuro di voler eliminare questo elemento?</p>
-      <div class="flex gap-2.5">
-        <button id="btn-confirm-cancel" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-sm py-2.5 rounded-xl transition">Annulla</button>
-        <button id="btn-confirm-ok" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold text-sm py-2.5 rounded-xl shadow transition">Elimina</button>
+      <input type="hidden" id="lId" />
+      <div class="row-2">
+        <div>
+          <label>Data</label>
+          <input type="date" id="lDate" />
+        </div>
+        <div>
+          <label>Ore lavorate *</label>
+          <input type="number" step="0.01" id="lHours" placeholder="Es. 3.5" />
+        </div>
+      </div>
+      <label>Cliente *</label>
+      <input type="text" id="lClient" list="clientsDatalist" placeholder="Es. Azienda Rossi" />
+      <label>Campi (separati da virgola)</label>
+      <input type="text" id="lFields" placeholder="Es. Campo Canale, Via Lunga" />
+      <label>Lavorazione</label>
+      <select id="lTask">
+        <option>Aratura</option>
+        <option>Erpicatura</option>
+        <option>Semina</option>
+        <option>Concimazione</option>
+        <option>Diserbo / Trattamento</option>
+        <option>Sarchiatura</option>
+        <option>Trinciatura</option>
+        <option>Fienagione / Pressatura</option>
+        <option>Trebbiatura / Raccolta</option>
+        <option>Trasporto</option>
+        <option>Altro</option>
+      </select>
+      <div class="row-2">
+        <div>
+          <label>Mezzo</label>
+          <select id="lMachine"></select>
+        </div>
+        <div>
+          <label>Attrezzo</label>
+          <select id="lImplement"></select>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--text);margin-bottom:10px;">
+        <input type="checkbox" id="lUpdateEngineHours" style="width:18px;height:18px;margin:0;" checked />
+        Aggiorna automaticamente le ore motore del mezzo
+      </label>
+      <label>Note</label>
+      <textarea id="lNotes" placeholder="Note opzionali..."></textarea>
+      <div class="row-2">
+        <button class="btn btn-outline" onclick="closeModal('logModal')">Annulla</button>
+        <button class="btn btn-primary" onclick="saveLog()">Salva Lavorazione</button>
       </div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-gray-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border border-gray-700">
-    <i id="toast-icon" class="fa-solid fa-circle-check text-agri-500"></i>
-    <span id="toast-message">Operazione completata</span>
-  </div>
-
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    /**
-     * AgriRegistro - Contoterzista
-     * Single-file mobile-first web application with Leaflet.js satellite mapping,
-     * geodesic area calculation (hectares & pertiche milanesi), work logs, reporting, and localStorage.
-     */
-
-    const STORAGE_KEY = 'agriregistro_data_v1';
-    const PERTICA_MILANESE_MQ = 654.5179; // 1 pertica milanese ≈ 654.52 m²
-
-    // Application State
-    let state = {
-      fields: [],
-      works: []
+    /* ============================
+       CONFIG & STATE
+    ============================ */
+    const PERTICA_SQM = {
+      milanese: 654.52,
+      lodigiana: 716.52,
+      pavese: 769.79
+    };
+    const PERTICA_LABELS = {
+      milanese: 'Pertica milanese',
+      lodigiana: 'Pertica lodigiana',
+      pavese: 'Pertica pavese'
     };
 
-    // Map & Drawing State
-    let map = null;
-    let satelliteLayer = null;
-    let streetLayer = null;
-    let isSatellite = true;
-    let fieldsLayerGroup = null;
-    let userLocationMarker = null;
+    const LS_FIELDS = 'agri_fields_v1';
+    const LS_LOGS = 'agri_logs_v1';
+    const LS_FLEET = 'agri_fleet_v1';
+    const LS_UNIT = 'agri_pertica_unit';
+    const LS_AUTO_GPS = 'agri_auto_gps';
+    const LS_TIMER = 'agri_active_timer';
 
-    let isDrawing = false;
-    let drawPoints = []; // Array of {lat, lng}
-    let drawMarkersLayer = null;
-    let drawPreviewLayer = null;
-    let tempDrawnCoords = null; // Holds polygon while modal is open
+    let fields = JSON.parse(localStorage.getItem(LS_FIELDS) || 'null') || [
+      { id: 'f1', client: 'Azienda Rossi', name: 'Campo Canale', crop: 'Mais', hectares: 2.86, notes: 'Ingresso da strada bianca', coords: [[45.2385, 9.4015],[45.2400, 9.4015],[45.2400, 9.4038],[45.2385, 9.4038]] },
+      { id: 'f2', client: 'Cascina Verde', name: 'Via Lunga', crop: 'Grano', hectares: 1.95, notes: '', coords: [[45.2360, 9.4050],[45.2374, 9.4050],[45.2374, 9.4070],[45.2360, 9.4070]] }
+    ];
+    let fleet = JSON.parse(localStorage.getItem(LS_FLEET) || 'null') || [
+      { id: 'm1', type: 'mezzo', name: 'John Deere 6155R', category: 'Trattore', code: 'AB123CD', year: 2021, power: 155, hours: 1840, status: 'Operativo', notes: '' },
+      { id: 'm2', type: 'mezzo', name: 'New Holland T7.210', category: 'Trattore', code: 'EF456GH', year: 2019, power: 180, hours: 3120, status: 'Operativo', notes: 'Tagliando fatto' },
+      { id: 'a1', type: 'attrezzo', name: 'Aratro Moro Quadivomere', category: 'Aratro', code: 'AR-01', width: 2.2, status: 'Operativo', notes: '' },
+      { id: 'a2', type: 'attrezzo', name: 'Erpice Rotante Maschio', category: 'Erpice', code: 'ER-02', width: 4.0, status: 'Operativo', notes: '' }
+    ];
+    let logs = JSON.parse(localStorage.getItem(LS_LOGS) || 'null') || [
+      { id: 'l1', date: new Date().toISOString().slice(0,10), client: 'Azienda Rossi', fields: 'Campo Canale', task: 'Aratura', hours: 3.5, machineId: 'm1', machineName: 'John Deere 6155R', implementName: 'Aratro Moro Quadivomere', notes: 'Terreno in tempera' }
+    ];
 
-    let activeTab = 'mappa';
-    let confirmCallback = null;
+    let perticaUnit = localStorage.getItem(LS_UNIT) || 'lodigiana';
+    let autoGPS = localStorage.getItem(LS_AUTO_GPS) === 'true';
+    let fleetFilter = 'all';
 
-    // ===================== INITIAL DATA (FIRST LAUNCH) =====================
-    function getSeedData() {
-      const today = new Date().toISOString().split('T')[0];
-      const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0];
-      const fiveDaysAgo = new Date(Date.now() - 5 * 86400000).toISOString().split('T')[0];
+    // Timer state
+    let timerState = JSON.parse(localStorage.getItem(LS_TIMER) || 'null') || {
+      running: false,
+      startedAt: null,
+      accumulatedMs: 0,
+      client: '',
+      task: 'Aratura',
+      date: new Date().toISOString().slice(0,10),
+      machineId: '',
+      implementId: '',
+      fieldIds: [],
+      notes: ''
+    };
+    let timerInterval = null;
 
-      return {
-        fields: [
-          {
-            id: 'f_seed_1',
-            name: 'Campo Via Lunga',
-            client: 'Az. Agricola Rossi',
-            areaHa: 4.85,
-            color: '#22c55e',
-            notes: 'Mais da granella. Ingresso comodo dalla strada provinciale.',
-            coords: [
-              [45.2212, 9.3502],
-              [45.2215, 9.3538],
-              [45.2198, 9.3541],
-              [45.2195, 9.3505]
-            ]
-          },
-          {
-            id: 'f_seed_2',
-            name: 'Piana del Canale',
-            client: 'Cascina San Marco',
-            areaHa: 3.12,
-            color: '#facc15',
-            notes: 'Frumento tenero. Attenzione al fosso sul lato est.',
-            coords: [
-              [45.2168, 9.3595],
-              [45.2173, 9.3625],
-              [45.2156, 9.3629],
-              [45.2151, 9.3599]
-            ]
-          },
-          {
-            id: 'f_seed_3',
-            name: 'Appezzamento Molino',
-            client: 'Az. Agricola Rossi',
-            areaHa: 2.40,
-            color: '#3b82f6',
-            notes: 'Loietto / prato stabile.',
-            coords: [
-              [45.2142, 9.3522],
-              [45.2146, 9.3548],
-              [45.2131, 9.3551],
-              [45.2128, 9.3525]
-            ]
-          }
-        ],
-        works: [
-          {
-            id: 'w_seed_1',
-            date: fiveDaysAgo,
-            client: 'Az. Agricola Rossi',
-            fieldId: 'f_seed_1',
-            type: 'Aratura',
-            hours: 4.5,
-            machine: 'JD 6155R + Pentavomere',
-            notes: 'Terreno in ottime condizioni di umidità.'
-          },
-          {
-            id: 'w_seed_2',
-            date: twoDaysAgo,
-            client: 'Cascina San Marco',
-            fieldId: 'f_seed_2',
-            type: 'Erpicatura',
-            hours: 2.5,
-            machine: 'Fendt 718 + Erpice rotante',
-            notes: 'Preparazione letto di semina.'
-          },
-          {
-            id: 'w_seed_3',
-            date: today,
-            client: 'Az. Agricola Rossi',
-            fieldId: 'f_seed_3',
-            type: 'Concimazione',
-            hours: 1.5,
-            machine: 'NH T6 + Spandiconcime',
-            notes: 'Concimazione azotata di copertura.'
-          }
-        ]
-      };
+    // Map & Drawing
+    let map, drawnLayerGroup, drawPreviewLayer, gpsMarker, gpsCircle;
+    let drawMode = null; // null | 'manual' | 'gps'
+    let drawPoints = [];
+    let pendingPolygonCoords = null;
+    let watchId = null;
+
+    /* ============================
+       UTILITIES
+    ============================ */
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._to);
+      t._to = setTimeout(() => t.classList.remove('show'), 2600);
     }
-
-    // ===================== STORAGE HELPERS =====================
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.fields) && Array.isArray(parsed.works)) {
-            state = parsed;
-            return;
-          }
-        }
-      } catch (err) {
-        console.error('Errore lettura localStorage:', err);
-      }
-      state = getSeedData();
-      saveState();
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.error('Errore salvataggio localStorage:', err);
-        showToast('Errore nel salvataggio locale dei dati', 'error');
-      }
-    }
-
-    function generateId(prefix) {
-      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    }
-
-    function getUniqueClients() {
-      const set = new Set();
-      state.fields.forEach(f => { if (f.client) set.add(f.client.trim()); });
-      state.works.forEach(w => { if (w.client) set.add(w.client.trim()); });
-      return Array.from(set).sort((a, b) => a.localeCompare(b, 'it'));
-    }
-
-    function getFieldById(id) {
-      return state.fields.find(f => f.id === id) || null;
-    }
-
-    function getTotalHoursForField(fieldId) {
-      return state.works
-        .filter(w => w.fieldId === fieldId)
-        .reduce((sum, w) => sum + (parseFloat(w.hours) || 0), 0);
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    // ===================== GEODESIC AREA CALCULATION =====================
-    // Uses spherical excess formula (standard Leaflet/GeoJSON geodesic area)
-    function calculateGeodesicAreaSqMeters(latlngs) {
+    function uid() { return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2,7); }
+    function haToPertiche(ha) { return (Number(ha) || 0) * 10000 / PERTICA_SQM[perticaUnit]; }
+    function perticheToHa(p) { return (Number(p) || 0) * PERTICA_SQM[perticaUnit] / 10000; }
+    function polygonAreaHa(latlngs) {
       if (!latlngs || latlngs.length < 3) return 0;
-      const radius = 6378137; // Earth radius in meters (WGS84)
+      const R = 6378137;
       let area = 0;
-      const len = latlngs.length;
-
-      for (let i = 0; i < len; i++) {
+      for (let i = 0; i < latlngs.length; i++) {
         const p1 = latlngs[i];
-        const p2 = latlngs[(i + 1) % len];
-        const lon1 = (p1.lng * Math.PI) / 180;
-        const lon2 = (p2.lng * Math.PI) / 180;
-        const lat1 = (p1.lat * Math.PI) / 180;
-        const lat2 = (p2.lat * Math.PI) / 180;
-        area += (lon2 - lon1) * (2 + Math.sin(lat1) + Math.sin(lat2));
+        const p2 = latlngs[(i + 1) % latlngs.length];
+        const x1 = (p1[1] * Math.PI / 180) * R * Math.cos(p1[0] * Math.PI / 180);
+        const y1 = (p1[0] * Math.PI / 180) * R;
+        const x2 = (p2[1] * Math.PI / 180) * R * Math.cos(p2[0] * Math.PI / 180);
+        const y2 = (p2[0] * Math.PI / 180) * R;
+        area += (x1 * y2 - x2 * y1);
       }
-
-      area = (area * radius * radius) / 2.0;
-      return Math.abs(area);
+      return Math.abs(area / 2) / 10000;
+    }
+    function saveAll() {
+      localStorage.setItem(LS_FIELDS, JSON.stringify(fields));
+      localStorage.setItem(LS_LOGS, JSON.stringify(logs));
+      localStorage.setItem(LS_FLEET, JSON.stringify(fleet));
+    }
+    function formatMs(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
     }
 
-    function haToPerticheMil(ha) {
-      return (ha * 10000) / PERTICA_MILANESE_MQ;
+    /* ============================
+       NAVIGATION & MODALS
+    ============================ */
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+      if (tab === 'map' && map) setTimeout(() => map.invalidateSize(), 150);
+      if (tab === 'fields') renderFieldsList();
+      if (tab === 'fleet') renderFleetList();
+      if (tab === 'logs') { renderLogsList(); renderSummary(); }
+      if (tab === 'timer') { populateFleetSelects(); renderTimerFieldList(); }
     }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    // ===================== TOAST & CONFIRM MODAL =====================
-    let toastTimer = null;
-    function showToast(message, type = 'success') {
-      const toast = document.getElementById('toast');
-      const icon = document.getElementById('toast-icon');
-      const msg = document.getElementById('toast-message');
-      msg.textContent = message;
-
-      if (type === 'error') {
-        icon.className = 'fa-solid fa-circle-exclamation text-red-400';
-      } else if (type === 'info') {
-        icon.className = 'fa-solid fa-circle-info text-blue-400';
-      } else {
-        icon.className = 'fa-solid fa-circle-check text-agri-500';
-      }
-
-      toast.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2800);
-    }
-
-    function openConfirm(title, message, onConfirm) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      confirmCallback = onConfirm;
-      document.getElementById('modal-confirm').classList.remove('hidden');
-    }
-
-    function closeConfirm() {
-      document.getElementById('modal-confirm').classList.add('hidden');
-      confirmCallback = null;
-    }
-
-    // ===================== NAVIGATION =====================
-    function switchTab(tabName) {
-      activeTab = tabName;
-      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
-      const target = document.getElementById(`tab-${tabName}`);
-      if (target) target.classList.remove('hidden');
-
-      // Update Desktop Buttons
-      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.className = 'nav-btn-desktop px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition bg-white text-agri-900 shadow';
-        } else {
-          btn.className = 'nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition text-agri-100 hover:bg-white/10';
-        }
-      });
-
-      // Update Mobile Buttons
-      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.className = 'nav-btn-mobile flex flex-col items-center justify-center gap-1 text-xs font-bold transition text-agri-700 border-t-2 border-agri-700 bg-agri-50/60';
-        } else {
-          btn.className = 'nav-btn-mobile flex flex-col items-center justify-center gap-1 text-xs font-semibold transition text-gray-500 border-t-2 border-transparent';
-        }
-      });
-
-      if (tabName === 'mappa' && map) {
-        setTimeout(() => map.invalidateSize(), 100);
-      } else if (tabName === 'campi') {
-        renderFieldsList();
-      } else if (tabName === 'lavorazioni') {
-        renderWorksList();
-      } else if (tabName === 'riepilogo') {
-        renderSummary();
-      }
-    }
-
-    // ===================== MAP INITIALIZATION =====================
+    /* ============================
+       MAP & GPS
+    ============================ */
     function initMap() {
-      // Centered on Northern Italy / Lombardia (Villanterio area)
-      map = L.map('map', {
-        zoomControl: false
-      }).setView([45.217, 9.358], 15);
+      map = L.map('map', { zoomControl: true }).setView([45.2385, 9.4035], 15);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 20,
+        attribution: 'Esri Satellite'
+      }).addTo(map);
+      drawnLayerGroup = L.layerGroup().addTo(map);
 
-      L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-      satelliteLayer = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        {
-          attribution: 'Tiles &copy; Esri',
-          maxZoom: 19
-        }
-      );
-
-      streetLayer = L.tileLayer(
-        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        {
-          attribution: '&copy; OpenStreetMap',
-          maxZoom: 19
-        }
-      );
-
-      satelliteLayer.addTo(map);
-
-      fieldsLayerGroup = L.layerGroup().addTo(map);
-      drawMarkersLayer = L.layerGroup().addTo(map);
-      drawPreviewLayer = L.layerGroup().addTo(map);
-
-      map.on('click', onMapClick);
+      map.on('click', (e) => {
+        if (drawMode !== 'manual') return;
+        drawPoints.push([e.latlng.lat, e.latlng.lng]);
+        updateDrawPreview();
+      });
 
       renderMapPolygons();
-    }
-
-    function toggleMapLayer() {
-      const label = document.getElementById('layer-label');
-      if (isSatellite) {
-        map.removeLayer(satelliteLayer);
-        streetLayer.addTo(map);
-        label.textContent = 'Satellite';
-        isSatellite = false;
-      } else {
-        map.removeLayer(streetLayer);
-        satelliteLayer.addTo(map);
-        label.textContent = 'Stradale';
-        isSatellite = true;
-      }
-    }
-
-    function locateMe() {
-      if (!navigator.geolocation) {
-        showToast('Geolocalizzazione non supportata dal browser', 'error');
-        return;
-      }
-      showToast('Ricerca posizione GPS in corso...', 'info');
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const { latitude, longitude, accuracy } = pos.coords;
-          map.setView([latitude, longitude], 17);
-          if (userLocationMarker) {
-            map.removeLayer(userLocationMarker);
-          }
-          userLocationMarker = L.layerGroup([
-            L.circle([latitude, longitude], {
-              radius: Math.min(accuracy, 150),
-              color: '#2563eb',
-              fillColor: '#3b82f6',
-              fillOpacity: 0.15,
-              weight: 1
-            }),
-            L.circleMarker([latitude, longitude], {
-              radius: 8,
-              color: '#ffffff',
-              weight: 3,
-              fillColor: '#2563eb',
-              fillOpacity: 1
-            })
-          ]).addTo(map);
-          showToast('Posizione trovata!');
-        },
-        err => {
-          console.error(err);
-          showToast('Impossibile ottenere la posizione GPS', 'error');
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
+      updateAutoGPSButton();
+      if (autoGPS) centerOnGPS(true);
     }
 
     function renderMapPolygons() {
-      if (!fieldsLayerGroup) return;
-      fieldsLayerGroup.clearLayers();
-
-      state.fields.forEach(field => {
-        if (!field.coords || field.coords.length < 3) return;
-        const hours = getTotalHoursForField(field.id);
-        const pm = haToPerticheMil(field.areaHa);
-
-        const poly = L.polygon(field.coords, {
-          color: field.color || '#22c55e',
-          weight: 3,
-          fillColor: field.color || '#22c55e',
-          fillOpacity: 0.28
-        });
-
-        const popupHtml = `
-          <div class="p-0 overflow-hidden">
-            <div class="px-3.5 py-2.5 text-white font-bold text-sm flex items-center justify-between" style="background:${escapeHtml(field.color || '#16a34a')}">
-              <span class="drop-shadow-sm">${escapeHtml(field.name)}</span>
-            </div>
-            <div class="p-3.5 space-y-2 bg-white">
-              <div class="text-xs font-semibold text-gray-500 flex items-center gap-1.5">
-                <i class="fa-solid fa-user-tie text-agri-700"></i>
-                <span class="text-gray-900">${escapeHtml(field.client)}</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 bg-gray-50 p-2 rounded-lg text-center border border-gray-100">
-                <div>
-                  <p class="text-[10px] text-gray-500 uppercase font-bold">Superficie</p>
-                  <p class="text-sm font-extrabold text-gray-900">${field.areaHa.toFixed(2)} ha</p>
-                  <p class="text-[10px] text-gray-500">${pm.toFixed(1)} p.m.</p>
-                </div>
-                <div>
-                  <p class="text-[10px] text-gray-500 uppercase font-bold">Ore Totali</p>
-                  <p class="text-sm font-extrabold text-agri-700">${hours.toFixed(1)} h</p>
-                </div>
-              </div>
-              ${field.notes ? `<p class="text-[11px] text-gray-600 italic leading-snug">${escapeHtml(field.notes)}</p>` : ''}
-              <button onclick="openAddWorkForField('${field.id}')" class="w-full bg-amber-400 hover:bg-amber-300 text-gray-900 font-bold text-xs py-2 rounded-lg shadow-sm flex items-center justify-center gap-1.5 transition">
-                <i class="fa-solid fa-plus"></i> Aggiungi lavorazione
-              </button>
-            </div>
-          </div>
-        `;
-
-        poly.bindPopup(popupHtml);
-        poly.addTo(fieldsLayerGroup);
+      drawnLayerGroup.clearLayers();
+      fields.forEach(f => {
+        if (!f.coords || f.coords.length < 3) return;
+        const pert = haToPertiche(f.hectares).toFixed(2);
+        const poly = L.polygon(f.coords, { color: '#a7f3d0', weight: 2, fillColor: '#2d7a46', fillOpacity: 0.35 }).addTo(drawnLayerGroup);
+        poly.bindPopup(`
+          <strong>${f.name}</strong><br/>
+          Cliente: ${f.client}<br/>
+          Superficie: <b>${pert} pert.</b> (${Number(f.hectares).toFixed(2)} ha)
+          ${f.crop ? `<br/>Coltura: ${f.crop}` : ''}
+        `);
       });
     }
 
-    // ===================== DRAWING MODE =====================
-    function startDrawing() {
-      isDrawing = true;
+    function toggleAutoGPS() {
+      autoGPS = !autoGPS;
+      localStorage.setItem(LS_AUTO_GPS, String(autoGPS));
+      updateAutoGPSButton();
+      showToast(autoGPS ? 'Auto-GPS attivato' : 'Auto-GPS disattivato');
+      if (autoGPS) centerOnGPS(true);
+    }
+    function updateAutoGPSButton() {
+      const btn = document.getElementById('btnAutoGPS');
+      btn.textContent = 'Auto-GPS: ' + (autoGPS ? 'ON' : 'OFF');
+      btn.className = 'btn ' + (autoGPS ? 'btn-primary' : 'btn-secondary');
+    }
+
+    function centerOnGPS(silent = false) {
+      if (!navigator.geolocation) {
+        if (!silent) showToast('GPS non supportato');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          map.setView([latitude, longitude], 17);
+          if (gpsMarker) map.removeLayer(gpsMarker);
+          if (gpsCircle) map.removeLayer(gpsCircle);
+          gpsMarker = L.circleMarker([latitude, longitude], { radius: 7, color: '#fff', weight: 2, fillColor: '#1d6fa5', fillOpacity: 1 }).addTo(map);
+          gpsCircle = L.circle([latitude, longitude], { radius: accuracy, color: '#1d6fa5', fillOpacity: 0.12 }).addTo(map);
+          if (!silent) showToast(`Posizione trovata (±${Math.round(accuracy)} m)`);
+        },
+        (err) => { if (!silent) showToast('Errore GPS: ' + err.message); },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function startManualDraw() {
+      stopGPSWatch();
+      drawMode = 'manual';
       drawPoints = [];
-      drawMarkersLayer.clearLayers();
-      drawPreviewLayer.clearLayers();
-      document.getElementById('map-idle-controls').classList.add('hidden');
-      document.getElementById('map-draw-controls').classList.remove('hidden');
-      map.getContainer().style.cursor = 'crosshair';
-      updateDrawingUI();
+      document.getElementById('mapStatusBar').classList.add('show');
+      document.getElementById('mapStatusTitle').textContent = 'Disegno manuale';
+      document.getElementById('mapStatusSub').textContent = 'Tocca la mappa per aggiungere vertici (min 3)';
     }
 
-    function stopDrawing() {
-      isDrawing = false;
+    function toggleTrackGPS() {
+      if (drawMode === 'gps') {
+        finishDraw();
+        return;
+      }
+      if (!navigator.geolocation) return showToast('GPS non supportato');
+      drawMode = 'gps';
       drawPoints = [];
-      drawMarkersLayer.clearLayers();
-      drawPreviewLayer.clearLayers();
-      document.getElementById('map-idle-controls').classList.remove('hidden');
-      document.getElementById('map-draw-controls').classList.add('hidden');
-      map.getContainer().style.cursor = '';
+      document.getElementById('btnTrackGPS').textContent = '⏹ Stop GPS';
+      document.getElementById('mapStatusBar').classList.add('show');
+      document.getElementById('mapStatusTitle').textContent = 'Tracciamento GPS attivo';
+      document.getElementById('mapStatusSub').textContent = 'Cammina o guida lungo il perimetro...';
+
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          if (pos.coords.accuracy > 35) return; // filtro accuratezza
+          const pt = [pos.coords.latitude, pos.coords.longitude];
+          const last = drawPoints[drawPoints.length - 1];
+          if (!last || map.distance(last, pt) > 3) {
+            drawPoints.push(pt);
+            map.setView(pt, 18);
+            updateDrawPreview();
+          }
+        },
+        (err) => showToast('Errore GPS: ' + err.message),
+        { enableHighAccuracy: true, maximumAge: 1000 }
+      );
     }
 
-    function onMapClick(e) {
-      if (!isDrawing) return;
-      drawPoints.push({ lat: e.latlng.lat, lng: e.latlng.lng });
-      redrawDrawingPreview();
-      updateDrawingUI();
+    function stopGPSWatch() {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      document.getElementById('btnTrackGPS').textContent = '🛰️ Traccia GPS';
     }
 
-    function undoLastDrawPoint() {
-      if (drawPoints.length === 0) return;
-      drawPoints.pop();
-      redrawDrawingPreview();
-      updateDrawingUI();
-    }
-
-    function redrawDrawingPreview() {
-      drawMarkersLayer.clearLayers();
-      drawPreviewLayer.clearLayers();
-
-      drawPoints.forEach((pt, idx) => {
-        const icon = L.divIcon({
-          className: idx === 0 ? 'draw-vertex-icon draw-vertex-first' : 'draw-vertex-icon',
-          iconSize: idx === 0 ? [16, 16] : [14, 14]
-        });
-        L.marker([pt.lat, pt.lng], { icon }).addTo(drawMarkersLayer);
-      });
-
-      if (drawPoints.length === 2) {
-        L.polyline(drawPoints.map(p => [p.lat, p.lng]), {
-          color: '#facc15',
-          weight: 3,
-          dashArray: '6, 6'
-        }).addTo(drawPreviewLayer);
-      } else if (drawPoints.length >= 3) {
-        L.polygon(drawPoints.map(p => [p.lat, p.lng]), {
-          color: '#facc15',
-          weight: 3,
-          fillColor: '#22c55e',
-          fillOpacity: 0.35
-        }).addTo(drawPreviewLayer);
+    function updateDrawPreview() {
+      if (drawPreviewLayer) map.removeLayer(drawPreviewLayer);
+      if (drawPoints.length >= 3) {
+        drawPreviewLayer = L.polygon(drawPoints, { color: '#e09f3e', weight: 3, dashArray: '6,6', fillOpacity: 0.25 }).addTo(map);
+        const ha = polygonAreaHa(drawPoints);
+        document.getElementById('mapStatusSub').textContent = `${drawPoints.length} punti • ${haToPertiche(ha).toFixed(2)} pert. (${ha.toFixed(2)} ha)`;
+      } else if (drawPoints.length > 0) {
+        drawPreviewLayer = L.polyline(drawPoints, { color: '#e09f3e', weight: 3 }).addTo(map);
+        document.getElementById('mapStatusSub').textContent = `${drawPoints.length} punti aggiunti`;
       }
     }
 
-    function updateDrawingUI() {
-      const count = drawPoints.length;
-      document.getElementById('draw-points-count').textContent = `${count} ${count === 1 ? 'punto' : 'punti'}`;
-
-      const sqMeters = calculateGeodesicAreaSqMeters(drawPoints);
-      const ha = sqMeters / 10000;
-      const pm = sqMeters / PERTICA_MILANESE_MQ;
-
-      document.getElementById('draw-area-ha').textContent = ha.toFixed(2);
-      document.getElementById('draw-area-pm').textContent = pm.toFixed(1);
-      document.getElementById('draw-area-mq').textContent = Math.round(sqMeters).toLocaleString('it-IT');
-
-      document.getElementById('btn-draw-save').disabled = count < 3;
+    function undoLastPoint() {
+      drawPoints.pop();
+      updateDrawPreview();
     }
 
-    function finishDrawingAndOpenModal() {
-      if (drawPoints.length < 3) return;
-      const sqMeters = calculateGeodesicAreaSqMeters(drawPoints);
-      const ha = Math.max(0.01, sqMeters / 10000);
-      tempDrawnCoords = drawPoints.map(p => [p.lat, p.lng]);
-
-      stopDrawing();
-      openFieldModal(null, ha);
+    function cancelDraw() {
+      stopGPSWatch();
+      drawMode = null;
+      drawPoints = [];
+      if (drawPreviewLayer) { map.removeLayer(drawPreviewLayer); drawPreviewLayer = null; }
+      document.getElementById('mapStatusBar').classList.remove('show');
     }
 
-    // ===================== FIELD MODAL & CRUD =====================
-    function openFieldModal(fieldToEdit = null, prefillAreaHa = null) {
-      updateClientDatalist();
-      const title = document.getElementById('modal-field-title');
-      document.getElementById('field-id').value = fieldToEdit ? fieldToEdit.id : '';
-      document.getElementById('field-name').value = fieldToEdit ? fieldToEdit.name : '';
-      document.getElementById('field-client').value = fieldToEdit ? fieldToEdit.client : '';
-      document.getElementById('field-notes').value = fieldToEdit ? (fieldToEdit.notes || '') : '';
-      document.getElementById('field-color').value = fieldToEdit ? (fieldToEdit.color || '#22c55e') : '#22c55e';
-
-      const areaVal = fieldToEdit ? fieldToEdit.areaHa : (prefillAreaHa !== null ? prefillAreaHa : '');
-      document.getElementById('field-area-ha').value = areaVal !== '' ? Number(areaVal).toFixed(2) : '';
-      updateAreaHint();
-
-      title.innerHTML = fieldToEdit
-        ? '<i class="fa-solid fa-pen-to-square"></i> Modifica Campo'
-        : '<i class="fa-solid fa-draw-polygon"></i> Salva Campo';
-
-      document.getElementById('modal-field').classList.remove('hidden');
+    function finishDraw() {
+      if (drawPoints.length < 3) return showToast('Servono almeno 3 punti');
+      stopGPSWatch();
+      pendingPolygonCoords = [...drawPoints];
+      const ha = polygonAreaHa(pendingPolygonCoords);
+      cancelDraw();
+      openFieldModal(null, ha, pendingPolygonCoords);
     }
 
-    function closeFieldModal() {
-      document.getElementById('modal-field').classList.add('hidden');
-      tempDrawnCoords = null;
+    /* ============================
+       FIELDS
+    ============================ */
+    function updateClientsDatalist() {
+      const names = [...new Set([...fields.map(f => f.client), ...logs.map(l => l.client)].filter(Boolean))].sort();
+      document.getElementById('clientsDatalist').innerHTML = names.map(n => `<option value="${n}"></option>`).join('');
     }
 
-    function updateAreaHint() {
-      const val = parseFloat(document.getElementById('field-area-ha').value) || 0;
-      document.getElementById('field-area-hint').textContent = `≈ ${haToPerticheMil(val).toFixed(1)} pertiche mil.`;
+    function openFieldModal(fieldId = null, prefillHa = null, coords = null) {
+      updateClientsDatalist();
+      document.getElementById('fPerticheLabel').textContent = `Superficie (${PERTICA_LABELS[perticaUnit]})`;
+      pendingPolygonCoords = coords || null;
+      if (fieldId) {
+        const f = fields.find(x => x.id === fieldId);
+        document.getElementById('fieldModalTitle').textContent = 'Modifica Campo';
+        document.getElementById('fId').value = f.id;
+        document.getElementById('fClient').value = f.client;
+        document.getElementById('fName').value = f.name;
+        document.getElementById('fCrop').value = f.crop || '';
+        document.getElementById('fHectares').value = Number(f.hectares).toFixed(4);
+        document.getElementById('fPertiche').value = haToPertiche(f.hectares).toFixed(2);
+        document.getElementById('fNotes').value = f.notes || '';
+        pendingPolygonCoords = f.coords || null;
+      } else {
+        document.getElementById('fieldModalTitle').textContent = 'Nuovo Campo';
+        document.getElementById('fId').value = '';
+        document.getElementById('fClient').value = '';
+        document.getElementById('fName').value = '';
+        document.getElementById('fCrop').value = '';
+        document.getElementById('fHectares').value = prefillHa !== null ? prefillHa.toFixed(4) : '';
+        document.getElementById('fPertiche').value = prefillHa !== null ? haToPertiche(prefillHa).toFixed(2) : '';
+        document.getElementById('fNotes').value = '';
+      }
+      openModal('fieldModal');
     }
 
-    function handleFieldSubmit(e) {
-      e.preventDefault();
-      const id = document.getElementById('field-id').value;
-      const name = document.getElementById('field-name').value.trim();
-      const client = document.getElementById('field-client').value.trim();
-      const areaHa = parseFloat(document.getElementById('field-area-ha').value) || 0;
-      const color = document.getElementById('field-color').value;
-      const notes = document.getElementById('field-notes').value.trim();
+    function syncAreaFromPertiche() {
+      const p = parseFloat(document.getElementById('fPertiche').value);
+      document.getElementById('fHectares').value = isNaN(p) ? '' : perticheToHa(p).toFixed(4);
+    }
+    function syncAreaFromHectares() {
+      const ha = parseFloat(document.getElementById('fHectares').value);
+      document.getElementById('fPertiche').value = isNaN(ha) ? '' : haToPertiche(ha).toFixed(2);
+    }
 
-      if (!name || !client) return;
+    function saveField() {
+      const id = document.getElementById('fId').value;
+      const client = document.getElementById('fClient').value.trim();
+      const name = document.getElementById('fName').value.trim();
+      const crop = document.getElementById('fCrop').value.trim();
+      const ha = parseFloat(document.getElementById('fHectares').value) || 0;
+      const notes = document.getElementById('fNotes').value.trim();
+      if (!client || !name) return showToast('Inserisci cliente e nome campo');
 
       if (id) {
-        const idx = state.fields.findIndex(f => f.id === id);
-        if (idx !== -1) {
-          const oldClient = state.fields[idx].client;
-          state.fields[idx] = { ...state.fields[idx], name, client, areaHa, color, notes };
-          // Keep associated works in sync if client renamed
-          if (oldClient !== client) {
-            state.works.forEach(w => {
-              if (w.fieldId === id) w.client = client;
-            });
-          }
-          showToast('Campo aggiornato!');
-        }
+        const idx = fields.findIndex(x => x.id === id);
+        if (idx >= 0) fields[idx] = { ...fields[idx], client, name, crop, hectares: ha, notes, coords: pendingPolygonCoords };
       } else {
-        const newField = {
-          id: generateId('f'),
-          name,
-          client,
-          areaHa,
-          color,
-          notes,
-          coords: tempDrawnCoords || null
-        };
-        state.fields.unshift(newField);
-        showToast('Nuovo campo salvato!');
+        fields.unshift({ id: uid(), client, name, crop, hectares: ha, notes, coords: pendingPolygonCoords });
       }
-
-      saveState();
-      closeFieldModal();
-      refreshAllViews();
+      saveAll();
+      updateClientsDatalist();
+      renderMapPolygons();
+      renderFieldsList();
+      renderTimerFieldList();
+      closeModal('fieldModal');
+      showToast('Campo salvato');
     }
 
     function deleteField(id) {
-      const field = getFieldById(id);
-      if (!field) return;
-      openConfirm(
-        'Elimina campo',
-        `Vuoi eliminare "${field.name}"? Verranno eliminate anche le lavorazioni collegate a questo campo.`,
-        () => {
-          state.fields = state.fields.filter(f => f.id !== id);
-          state.works = state.works.filter(w => w.fieldId !== id);
-          saveState();
-          refreshAllViews();
-          showToast('Campo eliminato');
-        }
-      );
+      if (!confirm('Eliminare questo campo?')) return;
+      fields = fields.filter(f => f.id !== id);
+      saveAll();
+      renderMapPolygons();
+      renderFieldsList();
+      renderTimerFieldList();
+      showToast('Campo eliminato');
     }
 
-    function viewFieldOnMap(id) {
-      const field = getFieldById(id);
-      if (!field || !field.coords || field.coords.length < 3) {
-        showToast('Questo campo non ha confini tracciati sulla mappa', 'info');
-        return;
-      }
-      switchTab('mappa');
-      setTimeout(() => {
-        const bounds = L.latLngBounds(field.coords);
-        map.fitBounds(bounds, { padding: [50, 50], maxZoom: 17 });
-      }, 150);
-    }
-
-    // ===================== WORK MODAL & CRUD =====================
-    function openWorkModal(workToEdit = null, prefillFieldId = null) {
-      if (state.fields.length === 0) {
-        showToast('Aggiungi prima almeno un campo!', 'info');
-        switchTab('campi');
-        return;
-      }
-
-      const clientSelect = document.getElementById('work-client');
-      const clients = getUniqueClients();
-      clientSelect.innerHTML = '<option value="">Seleziona cliente...</option>' +
-        clients.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-
-      document.getElementById('work-id').value = workToEdit ? workToEdit.id : '';
-      document.getElementById('work-date').value = workToEdit ? workToEdit.date : new Date().toISOString().split('T')[0];
-      document.getElementById('work-hours').value = workToEdit ? workToEdit.hours : '';
-      document.getElementById('work-type').value = workToEdit ? workToEdit.type : 'Aratura';
-      document.getElementById('work-machine').value = workToEdit ? (workToEdit.machine || '') : '';
-      document.getElementById('work-notes').value = workToEdit ? (workToEdit.notes || '') : '';
-
-      if (workToEdit) {
-        clientSelect.value = workToEdit.client;
-        populateWorkFieldOptions(workToEdit.client, workToEdit.fieldId);
-      } else if (prefillFieldId) {
-        const f = getFieldById(prefillFieldId);
-        if (f) {
-          clientSelect.value = f.client;
-          populateWorkFieldOptions(f.client, f.id);
-        }
-      } else {
-        populateWorkFieldOptions('', '');
-      }
-
-      document.getElementById('modal-work-title').innerHTML = workToEdit
-        ? '<i class="fa-solid fa-pen-to-square text-amber-400"></i> Modifica Lavorazione'
-        : '<i class="fa-solid fa-clock text-amber-400"></i> Registra Lavorazione';
-
-      document.getElementById('modal-work').classList.remove('hidden');
-    }
-
-    window.openAddWorkForField = function(fieldId) {
-      map.closePopup();
-      openWorkModal(null, fieldId);
-    };
-
-    function closeWorkModal() {
-      document.getElementById('modal-work').classList.add('hidden');
-    }
-
-    function populateWorkFieldOptions(client, selectedFieldId = '') {
-      const fieldSelect = document.getElementById('work-field');
-      if (!client) {
-        fieldSelect.innerHTML = '<option value="">Seleziona prima un cliente...</option>';
-        return;
-      }
-      const clientFields = state.fields.filter(f => f.client === client);
-      fieldSelect.innerHTML = clientFields.map(f =>
-        `<option value="${f.id}" ${f.id === selectedFieldId ? 'selected' : ''}>${escapeHtml(f.name)} (${f.areaHa.toFixed(2)} ha)</option>`
-      ).join('');
-    }
-
-    function handleWorkSubmit(e) {
-      e.preventDefault();
-      const id = document.getElementById('work-id').value;
-      const date = document.getElementById('work-date').value;
-      const hours = parseFloat(document.getElementById('work-hours').value) || 0;
-      const client = document.getElementById('work-client').value;
-      const fieldId = document.getElementById('work-field').value;
-      const type = document.getElementById('work-type').value;
-      const machine = document.getElementById('work-machine').value.trim();
-      const notes = document.getElementById('work-notes').value.trim();
-
-      if (!date || !client || !fieldId || hours <= 0) return;
-
-      if (id) {
-        const idx = state.works.findIndex(w => w.id === id);
-        if (idx !== -1) {
-          state.works[idx] = { id, date, client, fieldId, type, hours, machine, notes };
-          showToast('Lavorazione aggiornata!');
-        }
-      } else {
-        state.works.unshift({
-          id: generateId('w'),
-          date,
-          client,
-          fieldId,
-          type,
-          hours,
-          machine,
-          notes
-        });
-        showToast('Lavorazione registrata!');
-      }
-
-      saveState();
-      closeWorkModal();
-      refreshAllViews();
-    }
-
-    function deleteWork(id) {
-      openConfirm(
-        'Elimina lavorazione',
-        'Vuoi eliminare questa registrazione di lavoro?',
-        () => {
-          state.works = state.works.filter(w => w.id !== id);
-          saveState();
-          refreshAllViews();
-          showToast('Lavorazione eliminata');
-        }
-      );
-    }
-
-    // ===================== RENDERING FUNCTIONS =====================
-    function updateClientDatalist() {
-      const dl = document.getElementById('clients-datalist');
-      dl.innerHTML = getUniqueClients().map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
-    }
-
-    function populateFilterDropdowns() {
-      const clients = getUniqueClients();
-      const fClient = document.getElementById('filter-fields-client');
-      const wClient = document.getElementById('filter-works-client');
-      const wField = document.getElementById('filter-works-field');
-
-      const prevFClient = fClient.value;
-      const prevWClient = wClient.value;
-      const prevWField = wField.value;
-
-      const optionsHtml = '<option value="">Tutti i clienti</option>' +
-        clients.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-
-      fClient.innerHTML = optionsHtml;
-      wClient.innerHTML = optionsHtml;
-      fClient.value = prevFClient;
-      wClient.value = prevWClient;
-
-      const relevantFields = prevWClient ? state.fields.filter(f => f.client === prevWClient) : state.fields;
-      wField.innerHTML = '<option value="">Tutti i campi</option>' +
-        relevantFields.map(f => `<option value="${f.id}">${escapeHtml(f.name)} (${escapeHtml(f.client)})</option>`).join('');
-      wField.value = prevWField;
+    function zoomToField(id) {
+      const f = fields.find(x => x.id === id);
+      if (!f || !f.coords || f.coords.length < 3) return showToast('Campo senza confini su mappa');
+      switchTab('map');
+      setTimeout(() => map.fitBounds(L.polygon(f.coords).getBounds(), { padding: [40, 40] }), 180);
     }
 
     function renderFieldsList() {
-      const container = document.getElementById('fields-list');
-      const search = document.getElementById('filter-fields-search').value.trim().toLowerCase();
-      const clientFilter = document.getElementById('filter-fields-client').value;
-
-      const filtered = state.fields.filter(f => {
-        if (clientFilter && f.client !== clientFilter) return false;
-        if (search) {
-          const hay = `${f.name} ${f.client} ${f.notes || ''}`.toLowerCase();
-          if (!hay.includes(search)) return false;
-        }
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-gray-200">
-            <i class="fa-solid fa-draw-polygon text-4xl text-gray-300 mb-2"></i>
-            <p class="font-bold text-gray-700">Nessun campo trovato</p>
-            <p class="text-xs text-gray-500 mt-1">Disegna un nuovo campo sulla mappa oppure aggiungilo manualmente.</p>
-          </div>
-        `;
+      const q = (document.getElementById('fieldSearch').value || '').toLowerCase();
+      const filtered = fields.filter(f =>
+        (f.client + ' ' + f.name + ' ' + (f.crop || '')).toLowerCase().includes(q)
+      );
+      const container = document.getElementById('fieldsList');
+      if (!filtered.length) {
+        container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px;">Nessun campo trovato.</div>';
         return;
       }
-
-      container.innerHTML = filtered.map(f => {
-        const hours = getTotalHoursForField(f.id);
-        const pm = haToPerticheMil(f.areaHa);
-        const hasMap = f.coords && f.coords.length >= 3;
-
-        return `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col justify-between gap-3">
+      container.innerHTML = filtered.map(f => `
+        <div class="list-item">
+          <div class="list-item-head">
             <div>
-              <div class="flex items-start justify-between gap-2 mb-1.5">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-4 h-4 rounded-full flex-shrink-0 border border-gray-200 shadow-xs" style="background:${escapeHtml(f.color || '#22c55e')}"></span>
-                  <h3 class="font-extrabold text-base text-gray-900 truncate">${escapeHtml(f.name)}</h3>
-                </div>
-                <span class="text-xs font-bold bg-agri-50 text-agri-800 border border-agri-200 px-2.5 py-0.5 rounded-full whitespace-nowrap">
-                  ${f.areaHa.toFixed(2)} ha
-                </span>
-              </div>
-              <p class="text-xs font-semibold text-gray-600 flex items-center gap-1.5 mb-2">
-                <i class="fa-solid fa-user-tie text-gray-400"></i> ${escapeHtml(f.client)}
-                <span class="text-gray-300">•</span>
-                <span class="text-gray-500">${pm.toFixed(1)} p.m.</span>
-                <span class="text-gray-300">•</span>
-                <span class="text-agri-700 font-bold">${hours.toFixed(1)} h lav.</span>
-              </p>
-              ${f.notes ? `<p class="text-xs text-gray-600 bg-gray-50 p-2 rounded-lg border border-gray-100">${escapeHtml(f.notes)}</p>` : ''}
+              <div class="list-item-title">${f.name}</div>
+              <div class="list-item-meta">${f.client}${f.crop ? ' • ' + f.crop : ''}</div>
             </div>
-
-            <div class="flex items-center gap-2 pt-2 border-t border-gray-100">
-              <button onclick="openWorkModal(null, '${f.id}')" class="flex-1 bg-amber-400 hover:bg-amber-300 text-gray-900 font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1.5 transition">
-                <i class="fa-solid fa-plus"></i> Lavoro
-              </button>
-              ${hasMap ? `
-                <button onclick="viewFieldOnMap('${f.id}')" class="bg-agri-50 hover:bg-agri-100 text-agri-800 font-semibold text-xs px-3 py-2 rounded-xl border border-agri-200 flex items-center gap-1 transition" title="Vedi sulla mappa">
-                  <i class="fa-solid fa-map-location-dot"></i>
-                </button>
-              ` : ''}
-              <button onclick="editFieldById('${f.id}')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs px-3 py-2 rounded-xl transition" title="Modifica">
-                <i class="fa-solid fa-pen"></i>
-              </button>
-              <button onclick="deleteField('${f.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs px-3 py-2 rounded-xl transition" title="Elimina">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
+            <span class="badge">${haToPertiche(f.hectares).toFixed(2)} pert.</span>
           </div>
-        `;
-      }).join('');
+          <div class="list-item-meta">
+            ${Number(f.hectares).toFixed(2)} ha ${f.notes ? ' • ' + f.notes : ''}
+          </div>
+          <div class="list-item-actions">
+            ${f.coords && f.coords.length >= 3 ? `<button class="btn btn-sm btn-info" onclick="zoomToField('${f.id}')">Mappa</button>` : ''}
+            <button class="btn btn-sm btn-secondary" onclick="openFieldModal('${f.id}')">Modifica</button>
+            <button class="btn btn-sm btn-outline" onclick="deleteField('${f.id}')">Elimina</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    window.editFieldById = function(id) {
-      const f = getFieldById(id);
-      if (f) openFieldModal(f);
-    };
+    /* ============================
+       FLEET (MEZZI E ATTREZZI)
+    ============================ */
+    function setFleetFilter(filter, btn) {
+      fleetFilter = filter;
+      document.querySelectorAll('#fleetFilters .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderFleetList();
+    }
 
-    function renderWorksList() {
-      const container = document.getElementById('works-list');
-      const search = document.getElementById('filter-works-search').value.trim().toLowerCase();
-      const clientFilter = document.getElementById('filter-works-client').value;
-      const fieldFilter = document.getElementById('filter-works-field').value;
+    function toggleFleetFields() {
+      const isMezzo = document.getElementById('flType').value === 'mezzo';
+      document.getElementById('flMezzoExtra').style.display = isMezzo ? 'grid' : 'none';
+      document.getElementById('flAttrezzoExtra').style.display = isMezzo ? 'none' : 'block';
+    }
 
-      const sorted = [...state.works].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    function openFleetModal(id = null) {
+      if (id) {
+        const x = fleet.find(i => i.id === id);
+        document.getElementById('fleetModalTitle').textContent = 'Modifica ' + (x.type === 'mezzo' ? 'Mezzo' : 'Attrezzo');
+        document.getElementById('flId').value = x.id;
+        document.getElementById('flType').value = x.type;
+        document.getElementById('flStatus').value = x.status || 'Operativo';
+        document.getElementById('flName').value = x.name;
+        document.getElementById('flCategory').value = x.category || '';
+        document.getElementById('flCode').value = x.code || '';
+        document.getElementById('flYear').value = x.year || '';
+        document.getElementById('flPower').value = x.power || '';
+        document.getElementById('flHours').value = x.hours ?? '';
+        document.getElementById('flWidth').value = x.width ?? '';
+        document.getElementById('flNotes').value = x.notes || '';
+      } else {
+        document.getElementById('fleetModalTitle').textContent = 'Nuovo Mezzo / Attrezzo';
+        document.getElementById('flId').value = '';
+        document.getElementById('flType').value = 'mezzo';
+        document.getElementById('flStatus').value = 'Operativo';
+        document.getElementById('flName').value = '';
+        document.getElementById('flCategory').value = '';
+        document.getElementById('flCode').value = '';
+        document.getElementById('flYear').value = '';
+        document.getElementById('flPower').value = '';
+        document.getElementById('flHours').value = '';
+        document.getElementById('flWidth').value = '';
+        document.getElementById('flNotes').value = '';
+      }
+      toggleFleetFields();
+      openModal('fleetModal');
+    }
 
-      const filtered = sorted.filter(w => {
-        if (clientFilter && w.client !== clientFilter) return false;
-        if (fieldFilter && w.fieldId !== fieldFilter) return false;
-        if (search) {
-          const f = getFieldById(w.fieldId);
-          const hay = `${w.type} ${w.client} ${f ? f.name : ''} ${w.machine || ''} ${w.notes || ''}`.toLowerCase();
-          if (!hay.includes(search)) return false;
-        }
-        return true;
+    function saveFleetItem() {
+      const id = document.getElementById('flId').value;
+      const type = document.getElementById('flType').value;
+      const name = document.getElementById('flName').value.trim();
+      if (!name) return showToast('Inserisci il nome/modello');
+      const item = {
+        id: id || uid(),
+        type,
+        status: document.getElementById('flStatus').value,
+        name,
+        category: document.getElementById('flCategory').value.trim(),
+        code: document.getElementById('flCode').value.trim(),
+        year: document.getElementById('flYear').value ? Number(document.getElementById('flYear').value) : '',
+        power: document.getElementById('flPower').value ? Number(document.getElementById('flPower').value) : '',
+        hours: document.getElementById('flHours').value ? Number(document.getElementById('flHours').value) : 0,
+        width: document.getElementById('flWidth').value ? Number(document.getElementById('flWidth').value) : '',
+        notes: document.getElementById('flNotes').value.trim()
+      };
+      if (id) {
+        const idx = fleet.findIndex(x => x.id === id);
+        if (idx >= 0) fleet[idx] = item;
+      } else {
+        fleet.unshift(item);
+      }
+      saveAll();
+      populateFleetSelects();
+      renderFleetList();
+      closeModal('fleetModal');
+      showToast('Salvato');
+    }
+
+    function deleteFleetItem(id) {
+      if (!confirm('Eliminare questo elemento?')) return;
+      fleet = fleet.filter(x => x.id !== id);
+      saveAll();
+      populateFleetSelects();
+      renderFleetList();
+      showToast('Eliminato');
+    }
+
+    function renderFleetList() {
+      const q = (document.getElementById('fleetSearch').value || '').toLowerCase();
+      const filtered = fleet.filter(x => {
+        if (fleetFilter === 'mezzo' && x.type !== 'mezzo') return false;
+        if (fleetFilter === 'attrezzo' && x.type !== 'attrezzo') return false;
+        if (fleetFilter === 'manutenzione' && x.status !== 'In manutenzione') return false;
+        return (x.name + ' ' + (x.category || '') + ' ' + (x.code || '')).toLowerCase().includes(q);
       });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 text-center border border-gray-200">
-            <i class="fa-solid fa-clock text-4xl text-gray-300 mb-2"></i>
-            <p class="font-bold text-gray-700">Nessuna lavorazione registrata</p>
-            <p class="text-xs text-gray-500 mt-1">Premi "Nuova Lavorazione" per segnare le tue ore di lavoro.</p>
-          </div>
-        `;
+      const container = document.getElementById('fleetList');
+      if (!filtered.length) {
+        container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px;">Nessun mezzo o attrezzo trovato.</div>';
         return;
       }
-
-      container.innerHTML = filtered.map(w => {
-        const f = getFieldById(w.fieldId);
-        const fieldName = f ? f.name : 'Campo rimosso';
-        const formattedDate = w.date ? new Date(w.date + 'T00:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
-
+      container.innerHTML = filtered.map(x => {
+        const statusCls = x.status === 'Operativo' ? 'badge' : (x.status === 'In manutenzione' ? 'badge badge-warn' : 'badge badge-danger');
         return `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-bold bg-gray-900 text-white px-2.5 py-0.5 rounded-lg">${escapeHtml(w.type)}</span>
-                <span class="text-xs font-semibold text-gray-500"><i class="fa-regular fa-calendar mr-1"></i>${formattedDate}</span>
-                <span class="text-xs font-extrabold text-agri-700 bg-agri-50 border border-agri-200 px-2 py-0.5 rounded-lg">${Number(w.hours).toFixed(2).replace(/\.00$/, '.0')} h</span>
+          <div class="list-item">
+            <div class="list-item-head">
+              <div>
+                <div class="list-item-title">${x.type === 'mezzo' ? '🚜' : '🛠️'} ${x.name}</div>
+                <div class="list-item-meta">${x.category || (x.type === 'mezzo' ? 'Mezzo' : 'Attrezzo')}${x.code ? ' • ' + x.code : ''}</div>
               </div>
-              <p class="text-sm font-bold text-gray-900">
-                ${escapeHtml(w.client)} <span class="text-gray-400 font-normal">→</span> <span class="text-agri-800">${escapeHtml(fieldName)}</span>
-              </p>
-              ${(w.machine || w.notes) ? `
-                <p class="text-xs text-gray-600">
-                  ${w.machine ? `<span class="font-semibold text-gray-700"><i class="fa-solid fa-tractor text-gray-400 mr-1"></i>${escapeHtml(w.machine)}</span>` : ''}
-                  ${(w.machine && w.notes) ? ' • ' : ''}
-                  ${w.notes ? escapeHtml(w.notes) : ''}
-                </p>
-              ` : ''}
+              <span class="${statusCls}">${x.status}</span>
             </div>
-
-            <div class="flex items-center gap-2 flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
-              <button onclick="editWorkById('${w.id}')" class="flex-1 sm:flex-none bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs px-3.5 py-2 rounded-xl transition flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-pen"></i> <span class="sm:hidden">Modifica</span>
-              </button>
-              <button onclick="deleteWork('${w.id}')" class="flex-1 sm:flex-none bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs px-3.5 py-2 rounded-xl transition flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-trash-can"></i> <span class="sm:hidden">Elimina</span>
-              </button>
+            <div class="list-item-meta">
+              ${x.type === 'mezzo'
+                ? `${x.year ? 'Anno ' + x.year + ' • ' : ''}${x.power ? x.power + ' CV • ' : ''}Ore: <b>${Number(x.hours || 0).toFixed(1)} h</b>`
+                : `${x.width ? 'Larghezza: ' + x.width + ' m' : ''}`
+              }
+              ${x.notes ? `<br/>${x.notes}` : ''}
+            </div>
+            <div class="list-item-actions">
+              <button class="btn btn-sm btn-secondary" onclick="openFleetModal('${x.id}')">Modifica</button>
+              <button class="btn btn-sm btn-outline" onclick="deleteFleetItem('${x.id}')">Elimina</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    window.editWorkById = function(id) {
-      const w = state.works.find(item => item.id === id);
-      if (w) openWorkModal(w);
-    };
+    function populateFleetSelects() {
+      const mezzi = fleet.filter(x => x.type === 'mezzo');
+      const attrezzi = fleet.filter(x => x.type === 'attrezzo');
+      const mOpts = '<option value="">-- Nessuno --</option>' + mezzi.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      const aOpts = '<option value="">-- Nessuno --</option>' + attrezzi.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
 
-    function renderSummary() {
-      const totalHours = state.works.reduce((s, w) => s + (parseFloat(w.hours) || 0), 0);
-      const totalHa = state.fields.reduce((s, f) => s + (parseFloat(f.areaHa) || 0), 0);
-      const clients = getUniqueClients();
+      document.getElementById('timerMachine').innerHTML = mOpts;
+      document.getElementById('timerImplement').innerHTML = aOpts;
+      document.getElementById('timerMachine').value = timerState.machineId || '';
+      document.getElementById('timerImplement').value = timerState.implementId || '';
 
-      document.getElementById('kpi-hours').textContent = totalHours.toFixed(1);
-      document.getElementById('kpi-hectares').textContent = totalHa.toFixed(2);
-      document.getElementById('kpi-pertiche').textContent = `${haToPerticheMil(totalHa).toFixed(1)} pertiche mil.`;
-      document.getElementById('kpi-clients').textContent = clients.length;
-      document.getElementById('kpi-works').textContent = state.works.length;
-
-      // Table: Ore per Cliente
-      const clientMap = {};
-      clients.forEach(c => {
-        clientMap[c] = {
-          fields: state.fields.filter(f => f.client === c).length,
-          hours: 0
-        };
-      });
-      state.works.forEach(w => {
-        if (!clientMap[w.client]) clientMap[w.client] = { fields: 0, hours: 0 };
-        clientMap[w.client].hours += parseFloat(w.hours) || 0;
-      });
-
-      const clientRows = Object.entries(clientMap)
-        .sort((a, b) => b[1].hours - a[1].hours)
-        .map(([name, info]) => `
-          <tr class="hover:bg-gray-50">
-            <td class="px-4 py-2.5 font-semibold text-gray-900">${escapeHtml(name)}</td>
-            <td class="px-4 py-2.5 text-center text-gray-600">${info.fields}</td>
-            <td class="px-4 py-2.5 text-right font-extrabold text-agri-700">${info.hours.toFixed(1)} h</td>
-          </tr>
-        `).join('');
-
-      document.getElementById('table-hours-client').innerHTML = clientRows ||
-        '<tr><td colspan="3" class="px-4 py-6 text-center text-xs text-gray-500">Nessun dato disponibile</td></tr>';
-
-      // Table: Ore per tipo Lavorazione
-      const typeMap = {};
-      state.works.forEach(w => {
-        if (!typeMap[w.type]) typeMap[w.type] = { count: 0, hours: 0 };
-        typeMap[w.type].count += 1;
-        typeMap[w.type].hours += parseFloat(w.hours) || 0;
-      });
-
-      const typeRows = Object.entries(typeMap)
-        .sort((a, b) => b[1].hours - a[1].hours)
-        .map(([type, info]) => `
-          <tr class="hover:bg-gray-50">
-            <td class="px-4 py-2.5 font-semibold text-gray-900">${escapeHtml(type)}</td>
-            <td class="px-4 py-2.5 text-center text-gray-600">${info.count}</td>
-            <td class="px-4 py-2.5 text-right font-extrabold text-amber-600">${info.hours.toFixed(1)} h</td>
-          </tr>
-        `).join('');
-
-      document.getElementById('table-hours-type').innerHTML = typeRows ||
-        '<tr><td colspan="3" class="px-4 py-6 text-center text-xs text-gray-500">Nessun dato disponibile</td></tr>';
+      document.getElementById('lMachine').innerHTML = mOpts;
+      document.getElementById('lImplement').innerHTML = aOpts;
     }
 
-    function refreshAllViews() {
-      populateFilterDropdowns();
+    /* ============================
+       TIMER ATTIVITÀ (PERSISTENTE)
+    ============================ */
+    function getElapsedMs() {
+      let ms = timerState.accumulatedMs || 0;
+      if (timerState.running && timerState.startedAt) {
+        ms += (Date.now() - timerState.startedAt);
+      }
+      return Math.max(0, ms);
+    }
+
+    function saveTimerState() {
+      localStorage.setItem(LS_TIMER, JSON.stringify(timerState));
+    }
+
+    function saveTimerDraft() {
+      timerState.client = document.getElementById('timerClient').value;
+      timerState.task = document.getElementById('timerTask').value;
+      timerState.date = document.getElementById('timerDate').value;
+      timerState.machineId = document.getElementById('timerMachine').value;
+      timerState.implementId = document.getElementById('timerImplement').value;
+      timerState.notes = document.getElementById('timerNotes').value;
+      saveTimerState();
+    }
+
+    function renderTimerUI() {
+      const ms = getElapsedMs();
+      const txt = formatMs(ms);
+      document.getElementById('timerClock').textContent = txt;
+      document.getElementById('headerTimerText').textContent = txt;
+
+      const active = timerState.running || ms > 0;
+      document.getElementById('headerTimerBadge').classList.toggle('show', active);
+      document.getElementById('navTimerDot').classList.toggle('show', timerState.running);
+
+      document.getElementById('btnTimerStart').style.display = timerState.running ? 'none' : 'inline-flex';
+      document.getElementById('btnTimerStart').textContent = ms > 0 ? '▶ Riprendi' : '▶ Avvia Timer';
+      document.getElementById('btnTimerPause').style.display = timerState.running ? 'inline-flex' : 'none';
+      document.getElementById('btnTimerStop').style.display = active ? 'inline-flex' : 'none';
+
+      document.getElementById('timerStatusLabel').textContent = timerState.running
+        ? 'Lavorazione in corso (attivo anche in background)'
+        : (ms > 0 ? 'Timer in pausa' : 'Pronto per iniziare la lavorazione');
+    }
+
+    function startOrResumeTimer() {
+      saveTimerDraft();
+      if (!timerState.running) {
+        timerState.running = true;
+        timerState.startedAt = Date.now();
+        saveTimerState();
+      }
+      renderTimerUI();
+      showToast('Timer avviato');
+    }
+
+    function pauseTimer() {
+      if (timerState.running) {
+        timerState.accumulatedMs = getElapsedMs();
+        timerState.running = false;
+        timerState.startedAt = null;
+        saveTimerState();
+      }
+      renderTimerUI();
+      showToast('Timer in pausa');
+    }
+
+    function resetTimerConfirm() {
+      if (!confirm('Azzerare il timer e i campi selezionati?')) return;
+      timerState = {
+        running: false, startedAt: null, accumulatedMs: 0,
+        client: '', task: 'Aratura', date: new Date().toISOString().slice(0,10),
+        machineId: '', implementId: '', fieldIds: [], notes: ''
+      };
+      saveTimerState();
+      loadTimerInputs();
+      renderTimerUI();
+    }
+
+    function loadTimerInputs() {
+      document.getElementById('timerClient').value = timerState.client || '';
+      document.getElementById('timerTask').value = timerState.task || 'Aratura';
+      document.getElementById('timerDate').value = timerState.date || new Date().toISOString().slice(0,10);
+      document.getElementById('timerNotes').value = timerState.notes || '';
+      populateFleetSelects();
+      renderTimerFieldList();
+    }
+
+    function renderTimerFieldList() {
+      const clientFilter = (document.getElementById('timerClient').value || '').trim().toLowerCase();
+      const sorted = [...fields].sort((a, b) => {
+        const am = clientFilter && a.client.toLowerCase().includes(clientFilter) ? 0 : 1;
+        const bm = clientFilter && b.client.toLowerCase().includes(clientFilter) ? 0 : 1;
+        return am - bm;
+      });
+      const container = document.getElementById('timerFieldList');
+      if (!sorted.length) {
+        container.innerHTML = '<div style="padding:10px;font-size:12px;color:var(--muted);">Nessun campo registrato. Usa "+ Nuovo Campo".</div>';
+      } else {
+        container.innerHTML = sorted.map(f => {
+          const checked = timerState.fieldIds.includes(f.id) ? 'checked' : '';
+          return `
+            <label class="field-check-item">
+              <input type="checkbox" ${checked} onchange="toggleTimerField('${f.id}')" />
+              <div>
+                <div style="font-weight:700;font-size:14px;">${f.name}</div>
+                <div style="font-size:11px;color:var(--muted);">${f.client} • ${haToPertiche(f.hectares).toFixed(2)} pert.</div>
+              </div>
+            </label>
+          `;
+        }).join('');
+      }
+      const sel = fields.filter(f => timerState.fieldIds.includes(f.id));
+      const totHa = sel.reduce((s, f) => s + Number(f.hectares || 0), 0);
+      document.getElementById('timerSelectedSummary').textContent = sel.length
+        ? `${sel.length} campi selezionati • Tot: ${haToPertiche(totHa).toFixed(2)} pert. (${totHa.toFixed(2)} ha)`
+        : 'Nessun campo selezionato';
+    }
+
+    function toggleTimerField(id) {
+      if (timerState.fieldIds.includes(id)) {
+        timerState.fieldIds = timerState.fieldIds.filter(x => x !== id);
+      } else {
+        timerState.fieldIds.push(id);
+      }
+      saveTimerState();
+      renderTimerFieldList();
+    }
+
+    function toggleInlineField() {
+      document.getElementById('inlineNewFieldBox').classList.toggle('show');
+    }
+
+    function saveInlineField() {
+      const client = (document.getElementById('timerClient').value || 'Cliente generico').trim();
+      const name = document.getElementById('inlineFieldName').value.trim();
+      const pert = parseFloat(document.getElementById('inlineFieldPertiche').value) || 0;
+      if (!name) return showToast('Inserisci nome campo');
+      const nf = { id: uid(), client, name, crop: '', hectares: perticheToHa(pert), notes: '', coords: null };
+      fields.unshift(nf);
+      timerState.fieldIds.push(nf.id);
+      saveAll();
+      saveTimerState();
+      updateClientsDatalist();
+      document.getElementById('inlineFieldName').value = '';
+      document.getElementById('inlineFieldPertiche').value = '';
+      toggleInlineField();
+      renderTimerFieldList();
+      showToast('Campo aggiunto e selezionato');
+    }
+
+    function openFinishTimerModal() {
+      pauseTimer();
+      const hours = (getElapsedMs() / 3600000).toFixed(2);
+      const selFields = fields.filter(f => timerState.fieldIds.includes(f.id)).map(f => f.name).join(', ');
+      openLogModal(null, {
+        date: timerState.date || new Date().toISOString().slice(0,10),
+        client: timerState.client,
+        fields: selFields,
+        task: timerState.task,
+        hours: Math.max(0.01, Number(hours)).toFixed(2),
+        machineId: timerState.machineId,
+        implementId: timerState.implementId,
+        notes: timerState.notes,
+        fromTimer: true
+      });
+    }
+
+    /* ============================
+       LOGS & SUMMARY
+    ============================ */
+    let savingFromTimer = false;
+
+    function openLogModal(id = null, prefill = null) {
+      updateClientsDatalist();
+      populateFleetSelects();
+      savingFromTimer = !!(prefill && prefill.fromTimer);
+      if (id) {
+        const l = logs.find(x => x.id === id);
+        document.getElementById('logModalTitle').textContent = 'Modifica Lavorazione';
+        document.getElementById('lId').value = l.id;
+        document.getElementById('lDate').value = l.date;
+        document.getElementById('lHours').value = l.hours;
+        document.getElementById('lClient').value = l.client;
+        document.getElementById('lFields').value = l.fields || '';
+        document.getElementById('lTask').value = l.task;
+        document.getElementById('lMachine').value = l.machineId || '';
+        document.getElementById('lImplement').value = l.implementId || '';
+        document.getElementById('lNotes').value = l.notes || '';
+        document.getElementById('lUpdateEngineHours').checked = false;
+      } else {
+        document.getElementById('logModalTitle').textContent = savingFromTimer ? 'Salva attività dal Timer' : 'Registra Lavorazione';
+        document.getElementById('lId').value = '';
+        document.getElementById('lDate').value = prefill?.date || new Date().toISOString().slice(0,10);
+        document.getElementById('lHours').value = prefill?.hours || '';
+        document.getElementById('lClient').value = prefill?.client || '';
+        document.getElementById('lFields').value = prefill?.fields || '';
+        document.getElementById('lTask').value = prefill?.task || 'Aratura';
+        document.getElementById('lMachine').value = prefill?.machineId || '';
+        document.getElementById('lImplement').value = prefill?.implementId || '';
+        document.getElementById('lNotes').value = prefill?.notes || '';
+        document.getElementById('lUpdateEngineHours').checked = true;
+      }
+      openModal('logModal');
+    }
+
+    function saveLog() {
+      const id = document.getElementById('lId').value;
+      const client = document.getElementById('lClient').value.trim();
+      const hours = parseFloat(document.getElementById('lHours').value) || 0;
+      if (!client || hours <= 0) return showToast('Inserisci cliente e ore valide');
+
+      const mId = document.getElementById('lMachine').value;
+      const aId = document.getElementById('lImplement').value;
+      const mObj = fleet.find(x => x.id === mId);
+      const aObj = fleet.find(x => x.id === aId);
+
+      const entry = {
+        id: id || uid(),
+        date: document.getElementById('lDate').value,
+        client,
+        fields: document.getElementById('lFields').value.trim(),
+        task: document.getElementById('lTask').value,
+        hours,
+        machineId: mId,
+        machineName: mObj ? mObj.name : '',
+        implementId: aId,
+        implementName: aObj ? aObj.name : '',
+        notes: document.getElementById('lNotes').value.trim()
+      };
+
+      if (id) {
+        const idx = logs.findIndex(x => x.id === id);
+        if (idx >= 0) logs[idx] = entry;
+      } else {
+        logs.unshift(entry);
+        if (mObj && document.getElementById('lUpdateEngineHours').checked) {
+          mObj.hours = Number(((Number(mObj.hours) || 0) + hours).toFixed(1));
+        }
+      }
+
+      if (savingFromTimer) {
+        timerState.running = false;
+        timerState.startedAt = null;
+        timerState.accumulatedMs = 0;
+        timerState.fieldIds = [];
+        timerState.notes = '';
+        saveTimerState();
+        loadTimerInputs();
+        renderTimerUI();
+      }
+
+      saveAll();
+      renderLogsList();
+      renderSummary();
+      renderFleetList();
+      closeModal('logModal');
+      showToast('Lavorazione salvata');
+    }
+
+    function deleteLog(id) {
+      if (!confirm('Eliminare questa lavorazione?')) return;
+      logs = logs.filter(l => l.id !== id);
+      saveAll();
+      renderLogsList();
+      renderSummary();
+      showToast('Lavorazione eliminata');
+    }
+
+    function renderLogsList() {
+      const q = (document.getElementById('logSearch').value || '').toLowerCase();
+      const filtered = logs.filter(l =>
+        (l.client + ' ' + l.task + ' ' + (l.fields || '') + ' ' + (l.machineName || '') + ' ' + (l.implementName || '')).toLowerCase().includes(q)
+      );
+      const container = document.getElementById('logsList');
+      if (!filtered.length) {
+        container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px;">Nessuna lavorazione registrata.</div>';
+        return;
+      }
+      container.innerHTML = filtered.map(l => `
+        <div class="list-item">
+          <div class="list-item-head">
+            <div>
+              <div class="list-item-title">${l.task} — ${l.client}</div>
+              <div class="list-item-meta">${l.date}${l.fields ? ' • Campi: ' + l.fields : ''}</div>
+            </div>
+            <span class="badge">${Number(l.hours).toFixed(2)} h</span>
+          </div>
+          <div class="list-item-meta">
+            ${l.machineName ? '🚜 ' + l.machineName : ''}${l.implementName ? ' • 🛠️ ' + l.implementName : ''}
+            ${l.notes ? `<br/>${l.notes}` : ''}
+          </div>
+          <div class="list-item-actions">
+            <button class="btn btn-sm btn-secondary" onclick="openLogModal('${l.id}')">Modifica</button>
+            <button class="btn btn-sm btn-outline" onclick="deleteLog('${l.id}')">Elimina</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changePerticaUnit() {
+      perticaUnit = document.getElementById('perticaSelect').value;
+      localStorage.setItem(LS_UNIT, perticaUnit);
       renderMapPolygons();
       renderFieldsList();
-      renderWorksList();
+      renderTimerFieldList();
       renderSummary();
+      showToast('Unità impostata: ' + PERTICA_LABELS[perticaUnit]);
     }
 
-    // ===================== EXPORT CSV & JSON BACKUP =====================
-    function exportToCSV() {
-      if (state.works.length === 0) {
-        showToast('Nessuna lavorazione da esportare', 'info');
-        return;
-      }
-      const header = ['Data', 'Cliente', 'Campo', 'Superficie (ha)', 'Lavorazione', 'Ore', 'Mezzo', 'Note'];
-      const rows = state.works.map(w => {
-        const f = getFieldById(w.fieldId);
-        return [
-          w.date,
-          w.client,
-          f ? f.name : 'Campo rimosso',
-          f ? f.areaHa.toFixed(2).replace('.', ',') : '',
-          w.type,
-          String(w.hours).replace('.', ','),
-          w.machine || '',
-          w.notes || ''
-        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(';');
+    function renderSummary() {
+      const totHa = fields.reduce((s, f) => s + Number(f.hectares || 0), 0);
+      const totHours = logs.reduce((s, l) => s + Number(l.hours || 0), 0);
+      document.getElementById('thPerticaLabel').textContent = PERTICA_LABELS[perticaUnit];
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card"><div class="kpi-val">${fields.length}</div><div class="kpi-lbl">Campi totali</div></div>
+        <div class="kpi-card"><div class="kpi-val">${haToPertiche(totHa).toFixed(1)}</div><div class="kpi-lbl">${PERTICA_LABELS[perticaUnit]}</div></div>
+        <div class="kpi-card"><div class="kpi-val">${totHours.toFixed(1)} h</div><div class="kpi-lbl">Ore registrate</div></div>
+        <div class="kpi-card"><div class="kpi-val">${fleet.length}</div><div class="kpi-lbl">Mezzi e attrezzi</div></div>
+      `;
+
+      const byClient = {};
+      fields.forEach(f => {
+        if (!byClient[f.client]) byClient[f.client] = { count: 0, ha: 0, hours: 0 };
+        byClient[f.client].count++;
+        byClient[f.client].ha += Number(f.hectares || 0);
+      });
+      logs.forEach(l => {
+        if (!byClient[l.client]) byClient[l.client] = { count: 0, ha: 0, hours: 0 };
+        byClient[l.client].hours += Number(l.hours || 0);
       });
 
-      const csvContent = '\uFEFF' + [header.join(';'), ...rows].join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `agriregistro_lavorazioni_${new Date().toISOString().split('T')[0]}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('File CSV esportato!');
+      document.getElementById('summaryTableBody').innerHTML = Object.entries(byClient).map(([c, v]) => `
+        <tr>
+          <td><strong>${c}</strong></td>
+          <td>${v.count}</td>
+          <td>${haToPertiche(v.ha).toFixed(2)}</td>
+          <td>${v.hours.toFixed(2)} h</td>
+        </tr>
+      `).join('');
     }
 
-    function downloadBackupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
+    /* ============================
+       EXPORT / IMPORT
+    ============================ */
+    function exportCSV() {
+      const sep = ';';
+      const head = ['Data', 'Cliente', 'Campi', 'Lavorazione', 'Ore', 'Mezzo', 'Attrezzo', 'Note'].join(sep);
+      const rows = logs.map(l => [
+        l.date, l.client, l.fields || '', l.task, String(l.hours).replace('.', ','),
+        l.machineName || '', l.implementName || '', (l.notes || '').replace(/\n/g, ' ')
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(sep));
+      const blob = new Blob(['\uFEFF' + [head, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `agriregistro_backup_${new Date().toISOString().split('T')[0]}.json`;
-      document.body.appendChild(a);
+      a.href = URL.createObjectURL(blob);
+      a.download = `agriregistro_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Backup JSON scaricato!');
     }
 
-    function restoreBackupJSON(file) {
+    function exportJSON() {
+      const data = { fields, logs, fleet, perticaUnit, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `agriregistro_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!Array.isArray(parsed.fields) || !Array.isArray(parsed.works)) {
-            throw new Error('Formato file non valido');
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.fields)) fields = data.fields;
+          if (Array.isArray(data.logs)) logs = data.logs;
+          if (Array.isArray(data.fleet)) fleet = data.fleet;
+          if (data.perticaUnit) {
+            perticaUnit = data.perticaUnit;
+            localStorage.setItem(LS_UNIT, perticaUnit);
+            document.getElementById('perticaSelect').value = perticaUnit;
           }
-          state = parsed;
-          saveState();
-          refreshAllViews();
-          showToast('Backup ripristinato con successo!');
-        } catch (err) {
-          console.error(err);
-          showToast('File JSON non valido o danneggiato', 'error');
+          saveAll();
+          updateClientsDatalist();
+          populateFleetSelects();
+          renderMapPolygons();
+          renderFieldsList();
+          renderFleetList();
+          renderLogsList();
+          renderSummary();
+          renderTimerFieldList();
+          showToast('Backup ripristinato!');
+        } catch {
+          showToast('File JSON non valido');
         }
       };
       reader.readAsText(file);
+      e.target.value = '';
     }
 
-    // ===================== EVENT LISTENERS =====================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
+    /* ============================
+       INIT
+    ============================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('perticaSelect').value = perticaUnit;
+      updateClientsDatalist();
+      populateFleetSelects();
       initMap();
-      populateFilterDropdowns();
-      switchTab('mappa');
-
-      // Nav tabs
-      document.querySelectorAll('.nav-btn-desktop, .nav-btn-mobile').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      // Map controls
-      document.getElementById('btn-toggle-layer').addEventListener('click', toggleMapLayer);
-      document.getElementById('btn-locate-me').addEventListener('click', locateMe);
-      document.getElementById('btn-start-draw').addEventListener('click', startDrawing);
-      document.getElementById('btn-draw-undo').addEventListener('click', undoLastDrawPoint);
-      document.getElementById('btn-draw-cancel').addEventListener('click', stopDrawing);
-      document.getElementById('btn-draw-save').addEventListener('click', finishDrawingAndOpenModal);
-
-      // Quick actions
-      document.getElementById('btn-quick-work').addEventListener('click', () => openWorkModal());
-      document.getElementById('btn-add-work-main').addEventListener('click', () => openWorkModal());
-      document.getElementById('btn-add-field-manual').addEventListener('click', () => openFieldModal(null, null));
-
-      // Field modal
-      document.getElementById('btn-close-field-modal').addEventListener('click', closeFieldModal);
-      document.getElementById('btn-cancel-field-modal').addEventListener('click', closeFieldModal);
-      document.getElementById('field-area-ha').addEventListener('input', updateAreaHint);
-      document.getElementById('form-field').addEventListener('submit', handleFieldSubmit);
-      document.querySelectorAll('.color-preset').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('field-color').value = btn.dataset.color;
-        });
-      });
-
-      // Work modal
-      document.getElementById('btn-close-work-modal').addEventListener('click', closeWorkModal);
-      document.getElementById('btn-cancel-work-modal').addEventListener('click', closeWorkModal);
-      document.getElementById('work-client').addEventListener('change', e => populateWorkFieldOptions(e.target.value));
-      document.getElementById('form-work').addEventListener('submit', handleWorkSubmit);
-
-      // Confirm modal
-      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
-      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
-        if (confirmCallback) confirmCallback();
-        closeConfirm();
-      });
-
-      // Filters
-      document.getElementById('filter-fields-search').addEventListener('input', renderFieldsList);
-      document.getElementById('filter-fields-client').addEventListener('change', renderFieldsList);
-      document.getElementById('filter-works-search').addEventListener('input', renderWorksList);
-      document.getElementById('filter-works-client').addEventListener('change', () => {
-        populateFilterDropdowns();
-        renderWorksList();
-      });
-      document.getElementById('filter-works-field').addEventListener('change', renderWorksList);
-
-      // Export / Backup
-      document.getElementById('btn-export-csv').addEventListener('click', exportToCSV);
-      document.getElementById('btn-backup-json').addEventListener('click', downloadBackupJSON);
-      document.getElementById('input-restore-json').addEventListener('change', e => {
-        restoreBackupJSON(e.target.files[0]);
-        e.target.value = '';
-      });
+      loadTimerInputs();
+      renderTimerUI();
+      timerInterval = setInterval(renderTimerUI, 1000);
+      renderFieldsList();
+      renderFleetList();
+      renderLogsList();
+      renderSummary();
     });
   </script>
 </body>
