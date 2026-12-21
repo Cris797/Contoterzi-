@@ -114,6 +114,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     label {
@@ -292,6 +293,8 @@
     .list-item-meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
     .list-item-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 
+    .client-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
     /* KPI Grid */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     .kpi-card {
@@ -301,7 +304,7 @@
       padding: 12px;
       text-align: center;
     }
-    .kpi-val { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .kpi-val { font-size: 20px; font-weight: 800; color: var(--primary); }
     .kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
     /* Table */
@@ -310,40 +313,44 @@
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
     th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
 
-    /* Bottom Nav */
+    /* Bottom Nav (7 tabs scrollabili su schermi stretti) */
     .bottom-nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
       height: var(--nav-h);
       background: #fff;
       border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      display: flex;
+      overflow-x: auto;
       z-index: 1000;
       box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+      scrollbar-width: none;
     }
+    .bottom-nav::-webkit-scrollbar { display: none; }
     .nav-btn {
+      flex: 1 0 58px;
       background: none;
       border: none;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      font-size: 11px;
+      gap: 2px;
+      font-size: 10px;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
       position: relative;
-      padding: 4px 2px;
+      padding: 4px 4px;
+      white-space: nowrap;
     }
-    .nav-btn .ico { font-size: 19px; line-height: 1; }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
     .nav-btn.active { color: var(--primary); }
     .nav-dot {
       display: none;
       position: absolute;
-      top: 8px; right: 24%;
-      width: 9px; height: 9px;
+      top: 7px; right: 16px;
+      width: 8px; height: 8px;
       border-radius: 50%;
       background: #c0392b;
     }
@@ -408,11 +415,20 @@
       display: none;
     }
     .inline-box.show { display: block; }
+
+    @media print {
+      .app-header, .bottom-nav, .map-toolbar, .map-status-bar, .modal-backdrop, #toast, .no-print {
+        display: none !important;
+      }
+      .app-main { padding: 0 !important; }
+      .tab-pane { display: none !important; }
+      #tab-attendance.active { display: block !important; max-width: 100% !important; padding: 0 !important; }
+      .card { box-shadow: none !important; border: 1px solid #bbb !important; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
   <header class="app-header">
     <h1>🚜 AgriRegistro</h1>
     <div id="headerTimerBadge" class="header-timer-badge" onclick="switchTab('timer')">
@@ -423,10 +439,9 @@
 
   <div id="toast"></div>
 
-  <!-- Main -->
   <main class="app-main">
 
-    <!-- TAB 1: MAPPA -->
+    <!-- 1. MAPPA -->
     <section id="tab-map" class="tab-pane map-pane active">
       <div id="map-container">
         <div id="map"></div>
@@ -436,7 +451,6 @@
           <button class="btn btn-accent" id="btnTrackGPS" onclick="toggleTrackGPS()">🛰️ Traccia GPS</button>
           <button class="btn btn-secondary" id="btnAutoGPS" onclick="toggleAutoGPS()">Auto-GPS: OFF</button>
         </div>
-
         <div id="mapStatusBar" class="map-status-bar">
           <div>
             <strong id="mapStatusTitle">Disegno campo</strong>
@@ -451,7 +465,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: TIMER ATTIVITÀ -->
+    <!-- 2. TIMER ATTIVITÀ -->
     <section id="tab-timer" class="tab-pane">
       <div class="timer-box">
         <div class="timer-sub" id="timerStatusLabel">Pronto per iniziare la lavorazione</div>
@@ -477,17 +491,10 @@
           <div>
             <label>Lavorazione</label>
             <select id="timerTask" onchange="saveTimerDraft()">
-              <option>Aratura</option>
-              <option>Erpicatura</option>
-              <option>Semina</option>
-              <option>Concimazione</option>
-              <option>Diserbo / Trattamento</option>
-              <option>Sarchiatura</option>
-              <option>Trinciatura</option>
-              <option>Fienagione / Pressatura</option>
-              <option>Trebbiatura / Raccolta</option>
-              <option>Trasporto</option>
-              <option>Altro</option>
+              <option>Aratura</option><option>Erpicatura</option><option>Semina</option>
+              <option>Concimazione</option><option>Diserbo / Trattamento</option><option>Sarchiatura</option>
+              <option>Trinciatura</option><option>Fienagione / Pressatura</option><option>Trebbiatura / Raccolta</option>
+              <option>Trasporto</option><option>Altro</option>
             </select>
           </div>
           <div>
@@ -508,15 +515,13 @@
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <label style="margin:0;">Campi lavorati (puoi aggiungerne anche mentre il timer va)</label>
+          <label style="margin:0;">Campi lavorati</label>
           <button class="btn btn-sm btn-secondary" onclick="toggleInlineField()">+ Nuovo Campo</button>
         </div>
 
-        <!-- Aggiunta rapida campo inline -->
         <div id="inlineNewFieldBox" class="inline-box">
-          <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:6px;">Aggiungi campo al volo</div>
           <div class="row-2">
-            <input type="text" id="inlineFieldName" placeholder="Nome campo (es. Via Lunga)" />
+            <input type="text" id="inlineFieldName" placeholder="Nome campo" />
             <input type="number" step="0.01" id="inlineFieldPertiche" placeholder="Pertiche" />
           </div>
           <div style="display:flex;gap:6px;">
@@ -526,16 +531,26 @@
         </div>
 
         <div id="timerFieldList" class="field-check-list"></div>
-        <div id="timerSelectedSummary" style="font-size:12px;color:var(--primary);font-weight:700;margin-bottom:10px;">
-          Nessun campo selezionato
-        </div>
+        <div id="timerSelectedSummary" style="font-size:12px;color:var(--primary);font-weight:700;margin-bottom:10px;">Nessun campo selezionato</div>
 
         <label>Note lavorazione</label>
-        <textarea id="timerNotes" placeholder="Es. terreno bagnato nella parte bassa, 2 passate..." oninput="saveTimerDraft()"></textarea>
+        <textarea id="timerNotes" placeholder="Note..." oninput="saveTimerDraft()"></textarea>
       </div>
     </section>
 
-    <!-- TAB 3: CAMPI -->
+    <!-- 3. CLIENTI -->
+    <section id="tab-clients" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Clienti</span>
+          <button class="btn btn-sm btn-primary" onclick="openClientModal()">+ Nuovo Cliente</button>
+        </div>
+        <input type="text" id="clientSearch" placeholder="Cerca azienda, referente, telefono o comune..." oninput="renderClientsList()" />
+        <div id="clientsList"></div>
+      </div>
+    </section>
+
+    <!-- 4. CAMPI -->
     <section id="tab-fields" class="tab-pane">
       <div class="card">
         <div class="card-title">
@@ -547,7 +562,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: MEZZI E ATTREZZI -->
+    <!-- 5. MEZZI -->
     <section id="tab-fleet" class="tab-pane">
       <div class="card">
         <div class="card-title">
@@ -565,7 +580,65 @@
       </div>
     </section>
 
-    <!-- TAB 5: STORICO & RIEPILOGO -->
+    <!-- 6. PRESENZE -->
+    <section id="tab-attendance" class="tab-pane">
+      <div class="card no-print">
+        <div class="card-title">
+          <span>Cartellino giornaliero</span>
+          <input type="date" id="attDate" style="width:auto;margin:0;padding:6px 8px;font-size:13px;" onchange="loadAttendanceForDate()" />
+        </div>
+        <div class="row-2">
+          <div><label>Entrata</label><input type="time" id="attIn" onchange="saveAttendanceForm()" /></div>
+          <div><label>Uscita</label><input type="time" id="attOut" onchange="saveAttendanceForm()" /></div>
+        </div>
+        <div class="row-2">
+          <div><label>Inizio pausa pranzo</label><input type="time" id="attBreakStart" onchange="saveAttendanceForm()" /></div>
+          <div><label>Fine pausa pranzo</label><input type="time" id="attBreakEnd" onchange="saveAttendanceForm()" /></div>
+        </div>
+        <div class="row-3" style="margin-bottom:10px;">
+          <button class="btn btn-sm btn-primary" onclick="stampNow('in')">▶ Entrata ora</button>
+          <button class="btn btn-sm btn-accent" onclick="stampNow('breakStart')">⏸ Pausa ora</button>
+          <button class="btn btn-sm btn-info" onclick="stampNow('breakEnd')">↻ Rientro ora</button>
+        </div>
+        <button class="btn btn-sm btn-danger btn-block" style="margin-bottom:10px;" onclick="stampNow('out')">⏹ Fine giornata ora</button>
+        <label>Note giornata / Mezzo principale</label>
+        <input type="text" id="attNote" placeholder="Es. Trinciatura mais..." oninput="saveAttendanceForm()" />
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div id="attNetSummary" style="font-size:14px;font-weight:700;color:var(--primary);">Netto: 0.00 h</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-outline" onclick="clearAttendanceDay()">Pulisci</button>
+            <button class="btn btn-sm btn-secondary" onclick="exportAttendanceCSV()">📊 CSV Presenze</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div class="card-title">
+          <span>Grafico complessivo mensile</span>
+          <input type="month" id="attMonth" style="width:auto;margin:0;padding:6px 8px;font-size:13px;" onchange="renderAttendanceChart()" />
+        </div>
+        <div class="kpi-grid" id="attKpiGrid"></div>
+        <div id="attChartWrap" style="width:100%;overflow-x:auto;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Riepilogo per il datore di lavoro</span>
+          <div style="display:flex;gap:6px;" class="no-print">
+            <button class="btn btn-sm btn-secondary" onclick="copyEmployerSummary()">📋 Copia testo</button>
+            <button class="btn btn-sm btn-primary" onclick="printEmployerSummary()">🖨️ Stampa / PDF</button>
+          </div>
+        </div>
+        <textarea id="employerSummaryText" readonly style="min-height:175px;font-size:13px;background:#fafcfa;margin-bottom:0;"></textarea>
+      </div>
+
+      <div class="card no-print">
+        <div class="card-title">Registro del mese</div>
+        <div id="attList"></div>
+      </div>
+    </section>
+
+    <!-- 7. RIEPILOGO -->
     <section id="tab-logs" class="tab-pane">
       <div class="card">
         <div class="card-title">Unità di misura superficie</div>
@@ -575,9 +648,7 @@
           <option value="pavese">Pertica pavese (769,79 m²)</option>
         </select>
       </div>
-
       <div class="kpi-grid" id="kpiGrid"></div>
-
       <div class="card">
         <div class="card-title">
           <span>Storico Lavorazioni</span>
@@ -586,24 +657,15 @@
         <input type="text" id="logSearch" placeholder="Filtra per cliente, lavorazione o mezzo..." oninput="renderLogsList()" />
         <div id="logsList"></div>
       </div>
-
       <div class="card">
         <div class="card-title">Riepilogo per Cliente</div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Cliente</th>
-                <th>Campi</th>
-                <th id="thPerticaLabel">Pertiche</th>
-                <th>Ore</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Cliente</th><th>Campi</th><th id="thPerticaLabel">Pertiche</th><th>Ore</th></tr></thead>
             <tbody id="summaryTableBody"></tbody>
           </table>
         </div>
       </div>
-
       <div class="card">
         <div class="card-title">Esporta e Backup</div>
         <div class="row-2">
@@ -619,52 +681,50 @@
 
   </main>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="map" onclick="switchTab('map')">
-      <span class="ico">🗺️</span><span>Mappa</span>
-    </button>
-    <button class="nav-btn" data-tab="timer" onclick="switchTab('timer')">
-      <span class="ico">⏱️</span><span>Attività</span>
-      <span id="navTimerDot" class="nav-dot"></span>
-    </button>
-    <button class="nav-btn" data-tab="fields" onclick="switchTab('fields')">
-      <span class="ico">🌾</span><span>Campi</span>
-    </button>
-    <button class="nav-btn" data-tab="fleet" onclick="switchTab('fleet')">
-      <span class="ico">🚜</span><span>Mezzi</span>
-    </button>
-    <button class="nav-btn" data-tab="logs" onclick="switchTab('logs')">
-      <span class="ico">📋</span><span>Riepilogo</span>
-    </button>
+    <button class="nav-btn active" data-tab="map" onclick="switchTab('map')"><span class="ico">🗺️</span><span>Mappa</span></button>
+    <button class="nav-btn" data-tab="timer" onclick="switchTab('timer')"><span class="ico">⏱️</span><span>Attività</span><span id="navTimerDot" class="nav-dot"></span></button>
+    <button class="nav-btn" data-tab="clients" onclick="switchTab('clients')"><span class="ico">👥</span><span>Clienti</span></button>
+    <button class="nav-btn" data-tab="fields" onclick="switchTab('fields')"><span class="ico">🌾</span><span>Campi</span></button>
+    <button class="nav-btn" data-tab="fleet" onclick="switchTab('fleet')"><span class="ico">🚜</span><span>Mezzi</span></button>
+    <button class="nav-btn" data-tab="attendance" onclick="switchTab('attendance')"><span class="ico">🕒</span><span>Presenze</span></button>
+    <button class="nav-btn" data-tab="logs" onclick="switchTab('logs')"><span class="ico">📋</span><span>Riepilogo</span></button>
   </nav>
 
-  <!-- MODAL: CAMPO -->
+  <!-- MODALI -->
+  <div id="clientModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header"><h3 id="clientModalTitle">Nuovo Cliente</h3><button class="btn btn-sm btn-outline" onclick="closeModal('clientModal')">✕</button></div>
+      <input type="hidden" id="cId" />
+      <label>Nome / Azienda Agricola *</label><input type="text" id="cName" />
+      <div class="row-2">
+        <div><label>Referente</label><input type="text" id="cContact" /></div>
+        <div><label>Telefono</label><input type="tel" id="cPhone" /></div>
+      </div>
+      <div class="row-2">
+        <div><label>Comune / Località</label><input type="text" id="cCity" /></div>
+        <div><label>Email</label><input type="email" id="cEmail" /></div>
+      </div>
+      <label>Note</label><textarea id="cNotes"></textarea>
+      <div class="row-2">
+        <button class="btn btn-outline" onclick="closeModal('clientModal')">Annulla</button>
+        <button class="btn btn-primary" onclick="saveClient()">Salva Cliente</button>
+      </div>
+    </div>
+  </div>
+
   <div id="fieldModal" class="modal-backdrop">
     <div class="modal-sheet">
-      <div class="modal-header">
-        <h3 id="fieldModalTitle">Nuovo Campo</h3>
-        <button class="btn btn-sm btn-outline" onclick="closeModal('fieldModal')">✕</button>
-      </div>
+      <div class="modal-header"><h3 id="fieldModalTitle">Nuovo Campo</h3><button class="btn btn-sm btn-outline" onclick="closeModal('fieldModal')">✕</button></div>
       <input type="hidden" id="fId" />
-      <label>Cliente *</label>
-      <input type="text" id="fClient" list="clientsDatalist" placeholder="Es. Azienda Agricola Rossi" />
-      <label>Nome Campo *</label>
-      <input type="text" id="fName" placeholder="Es. Campo Canale" />
-      <label>Località / Coltura</label>
-      <input type="text" id="fCrop" placeholder="Es. Mais / Sant'Angelo" />
+      <label>Cliente *</label><input type="text" id="fClient" list="clientsDatalist" />
+      <label>Nome Campo *</label><input type="text" id="fName" />
+      <label>Località / Coltura</label><input type="text" id="fCrop" />
       <div class="row-2">
-        <div>
-          <label id="fPerticheLabel">Superficie (Pertiche)</label>
-          <input type="number" step="0.01" id="fPertiche" oninput="syncAreaFromPertiche()" placeholder="0.00" />
-        </div>
-        <div>
-          <label>Superficie (Ettari)</label>
-          <input type="number" step="0.0001" id="fHectares" oninput="syncAreaFromHectares()" placeholder="0.0000" />
-        </div>
+        <div><label id="fPerticheLabel">Superficie (Pertiche)</label><input type="number" step="0.01" id="fPertiche" oninput="syncAreaFromPertiche()" /></div>
+        <div><label>Superficie (Ettari)</label><input type="number" step="0.0001" id="fHectares" oninput="syncAreaFromHectares()" /></div>
       </div>
-      <label>Note</label>
-      <textarea id="fNotes" placeholder="Accesso, fossi, ostacoli..."></textarea>
+      <label>Note</label><textarea id="fNotes"></textarea>
       <div class="row-2">
         <button class="btn btn-outline" onclick="closeModal('fieldModal')">Annulla</button>
         <button class="btn btn-primary" onclick="saveField()">Salva Campo</button>
@@ -672,63 +732,26 @@
     </div>
   </div>
 
-  <!-- MODAL: MEZZO / ATTREZZO -->
   <div id="fleetModal" class="modal-backdrop">
     <div class="modal-sheet">
-      <div class="modal-header">
-        <h3 id="fleetModalTitle">Nuovo Mezzo / Attrezzo</h3>
-        <button class="btn btn-sm btn-outline" onclick="closeModal('fleetModal')">✕</button>
-      </div>
+      <div class="modal-header"><h3 id="fleetModalTitle">Nuovo Mezzo / Attrezzo</h3><button class="btn btn-sm btn-outline" onclick="closeModal('fleetModal')">✕</button></div>
       <input type="hidden" id="flId" />
       <div class="row-2">
-        <div>
-          <label>Tipo</label>
-          <select id="flType" onchange="toggleFleetFields()">
-            <option value="mezzo">Mezzo (Trattore / Macchina)</option>
-            <option value="attrezzo">Attrezzo / Implement</option>
-          </select>
-        </div>
-        <div>
-          <label>Stato</label>
-          <select id="flStatus">
-            <option value="Operativo">Operativo</option>
-            <option value="In manutenzione">In manutenzione</option>
-            <option value="Fermo">Fermo</option>
-          </select>
-        </div>
+        <div><label>Tipo</label><select id="flType" onchange="toggleFleetFields()"><option value="mezzo">Mezzo</option><option value="attrezzo">Attrezzo</option></select></div>
+        <div><label>Stato</label><select id="flStatus"><option value="Operativo">Operativo</option><option value="In manutenzione">In manutenzione</option><option value="Fermo">Fermo</option></select></div>
       </div>
-      <label>Nome / Modello *</label>
-      <input type="text" id="flName" placeholder="Es. John Deere 6155R / Erpice Maschio" />
+      <label>Nome / Modello *</label><input type="text" id="flName" />
       <div class="row-2">
-        <div>
-          <label>Categoria</label>
-          <input type="text" id="flCategory" placeholder="Es. Trattore, Trebbia, Aratro..." />
-        </div>
-        <div>
-          <label>Targa / Codice</label>
-          <input type="text" id="flCode" placeholder="Es. AA123BB" />
-        </div>
+        <div><label>Categoria</label><input type="text" id="flCategory" /></div>
+        <div><label>Targa / Codice</label><input type="text" id="flCode" /></div>
       </div>
       <div id="flMezzoExtra" class="row-3">
-        <div>
-          <label>Anno</label>
-          <input type="number" id="flYear" placeholder="2022" />
-        </div>
-        <div>
-          <label>Potenza (CV)</label>
-          <input type="number" id="flPower" placeholder="155" />
-        </div>
-        <div>
-          <label>Ore motore</label>
-          <input type="number" step="0.1" id="flHours" placeholder="0" />
-        </div>
+        <div><label>Anno</label><input type="number" id="flYear" /></div>
+        <div><label>Potenza (CV)</label><input type="number" id="flPower" /></div>
+        <div><label>Ore motore</label><input type="number" step="0.1" id="flHours" /></div>
       </div>
-      <div id="flAttrezzoExtra" style="display:none;">
-        <label>Larghezza lavoro (m)</label>
-        <input type="number" step="0.1" id="flWidth" placeholder="Es. 3.0" />
-      </div>
-      <label>Note / Manutenzione</label>
-      <textarea id="flNotes" placeholder="Es. cambio olio a 2500h..."></textarea>
+      <div id="flAttrezzoExtra" style="display:none;"><label>Larghezza lavoro (m)</label><input type="number" step="0.1" id="flWidth" /></div>
+      <label>Note</label><textarea id="flNotes"></textarea>
       <div class="row-2">
         <button class="btn btn-outline" onclick="closeModal('fleetModal')">Annulla</button>
         <button class="btn btn-primary" onclick="saveFleetItem()">Salva</button>
@@ -736,58 +759,32 @@
     </div>
   </div>
 
-  <!-- MODAL: LAVORAZIONE -->
   <div id="logModal" class="modal-backdrop">
     <div class="modal-sheet">
-      <div class="modal-header">
-        <h3 id="logModalTitle">Registra Lavorazione</h3>
-        <button class="btn btn-sm btn-outline" onclick="closeModal('logModal')">✕</button>
-      </div>
+      <div class="modal-header"><h3 id="logModalTitle">Registra Lavorazione</h3><button class="btn btn-sm btn-outline" onclick="closeModal('logModal')">✕</button></div>
       <input type="hidden" id="lId" />
       <div class="row-2">
-        <div>
-          <label>Data</label>
-          <input type="date" id="lDate" />
-        </div>
-        <div>
-          <label>Ore lavorate *</label>
-          <input type="number" step="0.01" id="lHours" placeholder="Es. 3.5" />
-        </div>
+        <div><label>Data</label><input type="date" id="lDate" /></div>
+        <div><label>Ore lavorate *</label><input type="number" step="0.01" id="lHours" /></div>
       </div>
-      <label>Cliente *</label>
-      <input type="text" id="lClient" list="clientsDatalist" placeholder="Es. Azienda Rossi" />
-      <label>Campi (separati da virgola)</label>
-      <input type="text" id="lFields" placeholder="Es. Campo Canale, Via Lunga" />
+      <label>Cliente *</label><input type="text" id="lClient" list="clientsDatalist" />
+      <label>Campi (separati da virgola)</label><input type="text" id="lFields" />
       <label>Lavorazione</label>
       <select id="lTask">
-        <option>Aratura</option>
-        <option>Erpicatura</option>
-        <option>Semina</option>
-        <option>Concimazione</option>
-        <option>Diserbo / Trattamento</option>
-        <option>Sarchiatura</option>
-        <option>Trinciatura</option>
-        <option>Fienagione / Pressatura</option>
-        <option>Trebbiatura / Raccolta</option>
-        <option>Trasporto</option>
-        <option>Altro</option>
+        <option>Aratura</option><option>Erpicatura</option><option>Semina</option>
+        <option>Concimazione</option><option>Diserbo / Trattamento</option><option>Sarchiatura</option>
+        <option>Trinciatura</option><option>Fienagione / Pressatura</option><option>Trebbiatura / Raccolta</option>
+        <option>Trasporto</option><option>Altro</option>
       </select>
       <div class="row-2">
-        <div>
-          <label>Mezzo</label>
-          <select id="lMachine"></select>
-        </div>
-        <div>
-          <label>Attrezzo</label>
-          <select id="lImplement"></select>
-        </div>
+        <div><label>Mezzo</label><select id="lMachine"></select></div>
+        <div><label>Attrezzo</label><select id="lImplement"></select></div>
       </div>
       <label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--text);margin-bottom:10px;">
         <input type="checkbox" id="lUpdateEngineHours" style="width:18px;height:18px;margin:0;" checked />
         Aggiorna automaticamente le ore motore del mezzo
       </label>
-      <label>Note</label>
-      <textarea id="lNotes" placeholder="Note opzionali..."></textarea>
+      <label>Note</label><textarea id="lNotes"></textarea>
       <div class="row-2">
         <button class="btn btn-outline" onclick="closeModal('logModal')">Annulla</button>
         <button class="btn btn-primary" onclick="saveLog()">Salva Lavorazione</button>
@@ -795,954 +792,470 @@
     </div>
   </div>
 
-  <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    /* ============================
-       CONFIG & STATE
-    ============================ */
-    const PERTICA_SQM = {
-      milanese: 654.52,
-      lodigiana: 716.52,
-      pavese: 769.79
-    };
-    const PERTICA_LABELS = {
-      milanese: 'Pertica milanese',
-      lodigiana: 'Pertica lodigiana',
-      pavese: 'Pertica pavese'
-    };
+    const PERTICA_SQM = { milanese: 654.52, lodigiana: 716.52, pavese: 769.79 };
+    const PERTICA_LABELS = { milanese: 'Pertica milanese', lodigiana: 'Pertica lodigiana', pavese: 'Pertica pavese' };
 
-    const LS_FIELDS = 'agri_fields_v1';
-    const LS_LOGS = 'agri_logs_v1';
-    const LS_FLEET = 'agri_fleet_v1';
-    const LS_UNIT = 'agri_pertica_unit';
-    const LS_AUTO_GPS = 'agri_auto_gps';
-    const LS_TIMER = 'agri_active_timer';
+    const LS_CLIENTS = 'agri_clients_v1', LS_FIELDS = 'agri_fields_v1', LS_LOGS = 'agri_logs_v1',
+          LS_FLEET = 'agri_fleet_v1', LS_ATT = 'agri_attendance_v1', LS_UNIT = 'agri_pertica_unit',
+          LS_AUTO_GPS = 'agri_auto_gps', LS_TIMER = 'agri_active_timer';
 
-    let fields = JSON.parse(localStorage.getItem(LS_FIELDS) || 'null') || [
-      { id: 'f1', client: 'Azienda Rossi', name: 'Campo Canale', crop: 'Mais', hectares: 2.86, notes: 'Ingresso da strada bianca', coords: [[45.2385, 9.4015],[45.2400, 9.4015],[45.2400, 9.4038],[45.2385, 9.4038]] },
-      { id: 'f2', client: 'Cascina Verde', name: 'Via Lunga', crop: 'Grano', hectares: 1.95, notes: '', coords: [[45.2360, 9.4050],[45.2374, 9.4050],[45.2374, 9.4070],[45.2360, 9.4070]] }
+    let clients = JSON.parse(localStorage.getItem(LS_CLIENTS) || 'null') || [
+      { id: 'c1', name: 'Azienda Rossi', contact: 'Marco Rossi', phone: '335 1234567', city: 'Villanterio', email: '', notes: '' }
     ];
-    let fleet = JSON.parse(localStorage.getItem(LS_FLEET) || 'null') || [
-      { id: 'm1', type: 'mezzo', name: 'John Deere 6155R', category: 'Trattore', code: 'AB123CD', year: 2021, power: 155, hours: 1840, status: 'Operativo', notes: '' },
-      { id: 'm2', type: 'mezzo', name: 'New Holland T7.210', category: 'Trattore', code: 'EF456GH', year: 2019, power: 180, hours: 3120, status: 'Operativo', notes: 'Tagliando fatto' },
-      { id: 'a1', type: 'attrezzo', name: 'Aratro Moro Quadivomere', category: 'Aratro', code: 'AR-01', width: 2.2, status: 'Operativo', notes: '' },
-      { id: 'a2', type: 'attrezzo', name: 'Erpice Rotante Maschio', category: 'Erpice', code: 'ER-02', width: 4.0, status: 'Operativo', notes: '' }
-    ];
-    let logs = JSON.parse(localStorage.getItem(LS_LOGS) || 'null') || [
-      { id: 'l1', date: new Date().toISOString().slice(0,10), client: 'Azienda Rossi', fields: 'Campo Canale', task: 'Aratura', hours: 3.5, machineId: 'm1', machineName: 'John Deere 6155R', implementName: 'Aratro Moro Quadivomere', notes: 'Terreno in tempera' }
-    ];
+    let fields = JSON.parse(localStorage.getItem(LS_FIELDS) || 'null') || [];
+    let fleet = JSON.parse(localStorage.getItem(LS_FLEET) || 'null') || [];
+    let logs = JSON.parse(localStorage.getItem(LS_LOGS) || 'null') || [];
+    let attendance = JSON.parse(localStorage.getItem(LS_ATT) || 'null') || [];
 
     let perticaUnit = localStorage.getItem(LS_UNIT) || 'lodigiana';
     let autoGPS = localStorage.getItem(LS_AUTO_GPS) === 'true';
     let fleetFilter = 'all';
 
-    // Timer state
     let timerState = JSON.parse(localStorage.getItem(LS_TIMER) || 'null') || {
-      running: false,
-      startedAt: null,
-      accumulatedMs: 0,
-      client: '',
-      task: 'Aratura',
-      date: new Date().toISOString().slice(0,10),
-      machineId: '',
-      implementId: '',
-      fieldIds: [],
-      notes: ''
+      running: false, startedAt: null, accumulatedMs: 0, client: '', task: 'Aratura',
+      date: new Date().toISOString().slice(0,10), machineId: '', implementId: '', fieldIds: [], notes: ''
     };
-    let timerInterval = null;
 
-    // Map & Drawing
     let map, drawnLayerGroup, drawPreviewLayer, gpsMarker, gpsCircle;
-    let drawMode = null; // null | 'manual' | 'gps'
-    let drawPoints = [];
-    let pendingPolygonCoords = null;
-    let watchId = null;
+    let drawMode = null, drawPoints = [], pendingPolygonCoords = null, watchId = null;
+    let savingFromTimer = false;
 
-    /* ============================
-       UTILITIES
-    ============================ */
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(t._to);
-      t._to = setTimeout(() => t.classList.remove('show'), 2600);
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._to); t._to = setTimeout(() => t.classList.remove('show'), 2500);
     }
     function uid() { return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2,7); }
     function haToPertiche(ha) { return (Number(ha) || 0) * 10000 / PERTICA_SQM[perticaUnit]; }
     function perticheToHa(p) { return (Number(p) || 0) * PERTICA_SQM[perticaUnit] / 10000; }
     function polygonAreaHa(latlngs) {
       if (!latlngs || latlngs.length < 3) return 0;
-      const R = 6378137;
-      let area = 0;
+      const R = 6378137; let area = 0;
       for (let i = 0; i < latlngs.length; i++) {
-        const p1 = latlngs[i];
-        const p2 = latlngs[(i + 1) % latlngs.length];
-        const x1 = (p1[1] * Math.PI / 180) * R * Math.cos(p1[0] * Math.PI / 180);
-        const y1 = (p1[0] * Math.PI / 180) * R;
-        const x2 = (p2[1] * Math.PI / 180) * R * Math.cos(p2[0] * Math.PI / 180);
-        const y2 = (p2[0] * Math.PI / 180) * R;
+        const p1 = latlngs[i], p2 = latlngs[(i + 1) % latlngs.length];
+        const x1 = (p1[1] * Math.PI / 180) * R * Math.cos(p1[0] * Math.PI / 180), y1 = (p1[0] * Math.PI / 180) * R;
+        const x2 = (p2[1] * Math.PI / 180) * R * Math.cos(p2[0] * Math.PI / 180), y2 = (p2[0] * Math.PI / 180) * R;
         area += (x1 * y2 - x2 * y1);
       }
       return Math.abs(area / 2) / 10000;
     }
     function saveAll() {
+      localStorage.setItem(LS_CLIENTS, JSON.stringify(clients));
       localStorage.setItem(LS_FIELDS, JSON.stringify(fields));
       localStorage.setItem(LS_LOGS, JSON.stringify(logs));
       localStorage.setItem(LS_FLEET, JSON.stringify(fleet));
+      localStorage.setItem(LS_ATT, JSON.stringify(attendance));
     }
     function formatMs(ms) {
-      const totalSec = Math.floor(ms / 1000);
-      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-      const s = String(totalSec % 60).padStart(2, '0');
-      return `${h}:${m}:${s}`;
+      const s = Math.floor(ms / 1000);
+      return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
     }
 
-    /* ============================
-       NAVIGATION & MODALS
-    ============================ */
     function switchTab(tab) {
       document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
       if (tab === 'map' && map) setTimeout(() => map.invalidateSize(), 150);
+      if (tab === 'clients') renderClientsList();
       if (tab === 'fields') renderFieldsList();
       if (tab === 'fleet') renderFleetList();
+      if (tab === 'attendance') { loadAttendanceForDate(); renderAttendanceChart(); }
       if (tab === 'logs') { renderLogsList(); renderSummary(); }
       if (tab === 'timer') { populateFleetSelects(); renderTimerFieldList(); }
     }
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    /* ============================
-       MAP & GPS
-    ============================ */
-    function initMap() {
-      map = L.map('map', { zoomControl: true }).setView([45.2385, 9.4035], 15);
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 20,
-        attribution: 'Esri Satellite'
-      }).addTo(map);
-      drawnLayerGroup = L.layerGroup().addTo(map);
-
-      map.on('click', (e) => {
-        if (drawMode !== 'manual') return;
-        drawPoints.push([e.latlng.lat, e.latlng.lng]);
-        updateDrawPreview();
-      });
-
-      renderMapPolygons();
-      updateAutoGPSButton();
-      if (autoGPS) centerOnGPS(true);
+    /* CLIENTS */
+    function ensureClientExists(name) {
+      const clean = (name || '').trim();
+      if (!clean) return;
+      if (!clients.some(c => c.name.toLowerCase() === clean.toLowerCase())) {
+        clients.push({ id: uid(), name: clean, contact: '', phone: '', city: '', email: '', notes: '' });
+      }
+    }
+    function updateClientsDatalist() {
+      const names = [...new Set([...clients.map(c=>c.name), ...fields.map(f=>f.client), ...logs.map(l=>l.client)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      document.getElementById('clientsDatalist').innerHTML = names.map(n => `<option value="${n}"></option>`).join('');
+    }
+    function openClientModal(id = null) {
+      const c = id ? clients.find(x => x.id === id) : null;
+      document.getElementById('clientModalTitle').textContent = c ? 'Modifica Cliente' : 'Nuovo Cliente';
+      ['cId','cName','cContact','cPhone','cCity','cEmail','cNotes'].forEach(k => document.getElementById(k).value = '');
+      if (c) {
+        cId.value = c.id; cName.value = c.name; cContact.value = c.contact||''; cPhone.value = c.phone||'';
+        cCity.value = c.city||''; cEmail.value = c.email||''; cNotes.value = c.notes||'';
+      }
+      openModal('clientModal');
+    }
+    function saveClient() {
+      const id = cId.value, name = cName.value.trim();
+      if (!name) return showToast('Inserisci il nome del cliente');
+      const data = { id: id||uid(), name, contact: cContact.value.trim(), phone: cPhone.value.trim(), city: cCity.value.trim(), email: cEmail.value.trim(), notes: cNotes.value.trim() };
+      if (id) {
+        const idx = clients.findIndex(x => x.id === id);
+        const oldName = idx >= 0 ? clients[idx].name : '';
+        if (idx >= 0) clients[idx] = data;
+        if (oldName && oldName !== name) {
+          fields.forEach(f => { if (f.client === oldName) f.client = name; });
+          logs.forEach(l => { if (l.client === oldName) l.client = name; });
+        }
+      } else clients.unshift(data);
+      saveAll(); updateClientsDatalist(); renderClientsList(); renderFieldsList(); renderLogsList(); renderSummary(); closeModal('clientModal'); showToast('Cliente salvato');
+    }
+    function deleteClient(id) {
+      if (!confirm('Eliminare questo cliente dall\'anagrafica?')) return;
+      clients = clients.filter(c => c.id !== id);
+      saveAll(); updateClientsDatalist(); renderClientsList(); showToast('Cliente eliminato');
+    }
+    function renderClientsList() {
+      const q = (clientSearch.value || '').toLowerCase();
+      const names = [...new Set([...clients.map(c=>c.name), ...fields.map(f=>f.client), ...logs.map(l=>l.client)].filter(Boolean))];
+      const rows = names.map(name => {
+        const meta = clients.find(c => c.name.toLowerCase() === name.toLowerCase()) || { id:'', name, contact:'', phone:'', city:'', email:'', notes:'' };
+        const cFields = fields.filter(f => f.client.toLowerCase() === name.toLowerCase());
+        const cLogs = logs.filter(l => l.client.toLowerCase() === name.toLowerCase());
+        return { ...meta, name, fieldCount: cFields.length, ha: cFields.reduce((s,f)=>s+Number(f.hectares||0),0), hours: cLogs.reduce((s,l)=>s+Number(l.hours||0),0) };
+      }).filter(c => (c.name+' '+c.contact+' '+c.phone+' '+c.city).toLowerCase().includes(q));
+      clientsList.innerHTML = rows.length ? rows.map(c => `
+        <div class="list-item" data-client="${encodeURIComponent(c.name)}">
+          <div class="list-item-head">
+            <div><div class="list-item-title">${c.name}</div><div class="list-item-meta">${[c.contact,c.city].filter(Boolean).join(' • ')}${c.phone?`<br/>Tel: ${c.phone}`:''}</div></div>
+            <span class="badge">${c.hours.toFixed(1)} h</span>
+          </div>
+          <div class="client-stats"><span class="badge badge-info">${c.fieldCount} campi</span><span class="badge">${haToPertiche(c.ha).toFixed(1)} pert.</span></div>
+          ${c.notes?`<div class="list-item-meta" style="margin-top:6px;">${c.notes}</div>`:''}
+          <div class="list-item-actions">
+            <button class="btn btn-sm btn-primary" onclick="clientAction(this,'timer')">⏱️ Timer</button>
+            <button class="btn btn-sm btn-info" onclick="clientAction(this,'fields')">🌾 Campi</button>
+            <button class="btn btn-sm btn-secondary" onclick="clientAction(this,'logs')">📋 Storico</button>
+            ${c.phone?`<a href="tel:${c.phone.replace(/\s+/g,'')}" class="btn btn-sm btn-outline" style="text-decoration:none;">📞 Chiama</a>`:''}
+            ${c.id?`<button class="btn btn-sm btn-outline" onclick="openClientModal('${c.id}')">Modifica</button><button class="btn btn-sm btn-outline" onclick="deleteClient('${c.id}')">Elimina</button>`:`<button class="btn btn-sm btn-outline" onclick="clientAction(this,'save')">+ Scheda</button>`}
+          </div>
+        </div>
+      `).join('') : '<div style="text-align:center;color:var(--muted);padding:16px;">Nessun cliente trovato.</div>';
+    }
+    function clientAction(btn, type) {
+      const name = decodeURIComponent(btn.closest('.list-item').dataset.client);
+      if (type === 'timer') { timerState.client = name; localStorage.setItem(LS_TIMER, JSON.stringify(timerState)); loadTimerInputs(); switchTab('timer'); }
+      if (type === 'fields') { fieldSearch.value = name; switchTab('fields'); }
+      if (type === 'logs') { logSearch.value = name; switchTab('logs'); }
+      if (type === 'save') { ensureClientExists(name); saveAll(); updateClientsDatalist(); renderClientsList(); showToast('Scheda creata'); }
     }
 
+    /* MAP & GPS */
+    function initMap() {
+      map = L.map('map', { zoomControl: true }).setView([45.2385, 9.4035], 15);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, attribution: 'Esri Satellite' }).addTo(map);
+      drawnLayerGroup = L.layerGroup().addTo(map);
+      map.on('click', e => { if (drawMode === 'manual') { drawPoints.push([e.latlng.lat, e.latlng.lng]); updateDrawPreview(); } });
+      renderMapPolygons(); updateAutoGPSButton();
+      if (autoGPS) centerOnGPS(true);
+    }
     function renderMapPolygons() {
+      if (!drawnLayerGroup) return;
       drawnLayerGroup.clearLayers();
       fields.forEach(f => {
         if (!f.coords || f.coords.length < 3) return;
-        const pert = haToPertiche(f.hectares).toFixed(2);
-        const poly = L.polygon(f.coords, { color: '#a7f3d0', weight: 2, fillColor: '#2d7a46', fillOpacity: 0.35 }).addTo(drawnLayerGroup);
-        poly.bindPopup(`
-          <strong>${f.name}</strong><br/>
-          Cliente: ${f.client}<br/>
-          Superficie: <b>${pert} pert.</b> (${Number(f.hectares).toFixed(2)} ha)
-          ${f.crop ? `<br/>Coltura: ${f.crop}` : ''}
-        `);
+        L.polygon(f.coords, { color:'#a7f3d0', weight:2, fillColor:'#2d7a46', fillOpacity:0.35 })
+          .bindPopup(`<strong>${f.name}</strong><br/>Cliente: ${f.client}<br/><b>${haToPertiche(f.hectares).toFixed(2)} pert.</b> (${Number(f.hectares).toFixed(2)} ha)`)
+          .addTo(drawnLayerGroup);
       });
     }
-
-    function toggleAutoGPS() {
-      autoGPS = !autoGPS;
-      localStorage.setItem(LS_AUTO_GPS, String(autoGPS));
-      updateAutoGPSButton();
-      showToast(autoGPS ? 'Auto-GPS attivato' : 'Auto-GPS disattivato');
-      if (autoGPS) centerOnGPS(true);
-    }
-    function updateAutoGPSButton() {
-      const btn = document.getElementById('btnAutoGPS');
-      btn.textContent = 'Auto-GPS: ' + (autoGPS ? 'ON' : 'OFF');
-      btn.className = 'btn ' + (autoGPS ? 'btn-primary' : 'btn-secondary');
-    }
-
+    function toggleAutoGPS() { autoGPS = !autoGPS; localStorage.setItem(LS_AUTO_GPS, String(autoGPS)); updateAutoGPSButton(); if (autoGPS) centerOnGPS(true); }
+    function updateAutoGPSButton() { btnAutoGPS.textContent = 'Auto-GPS: ' + (autoGPS ? 'ON' : 'OFF'); btnAutoGPS.className = 'btn ' + (autoGPS ? 'btn-primary' : 'btn-secondary'); }
     function centerOnGPS(silent = false) {
-      if (!navigator.geolocation) {
-        if (!silent) showToast('GPS non supportato');
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const { latitude, longitude, accuracy } = pos.coords;
-          map.setView([latitude, longitude], 17);
-          if (gpsMarker) map.removeLayer(gpsMarker);
-          if (gpsCircle) map.removeLayer(gpsCircle);
-          gpsMarker = L.circleMarker([latitude, longitude], { radius: 7, color: '#fff', weight: 2, fillColor: '#1d6fa5', fillOpacity: 1 }).addTo(map);
-          gpsCircle = L.circle([latitude, longitude], { radius: accuracy, color: '#1d6fa5', fillOpacity: 0.12 }).addTo(map);
-          if (!silent) showToast(`Posizione trovata (±${Math.round(accuracy)} m)`);
-        },
-        (err) => { if (!silent) showToast('Errore GPS: ' + err.message); },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-      );
+      if (!navigator.geolocation) return !silent && showToast('GPS non supportato');
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude: lat, longitude: lng, accuracy: acc } = pos.coords;
+        map.setView([lat, lng], 17);
+        if (gpsMarker) map.removeLayer(gpsMarker); if (gpsCircle) map.removeLayer(gpsCircle);
+        gpsMarker = L.circleMarker([lat, lng], { radius:7, color:'#fff', weight:2, fillColor:'#1d6fa5', fillOpacity:1 }).addTo(map);
+        gpsCircle = L.circle([lat, lng], { radius:acc, color:'#1d6fa5', fillOpacity:0.12 }).addTo(map);
+        if (!silent) showToast(`Posizione (±${Math.round(acc)} m)`);
+      }, err => !silent && showToast('Errore GPS: ' + err.message), { enableHighAccuracy:true, timeout:10000, maximumAge:0 });
     }
-
-    function startManualDraw() {
-      stopGPSWatch();
-      drawMode = 'manual';
-      drawPoints = [];
-      document.getElementById('mapStatusBar').classList.add('show');
-      document.getElementById('mapStatusTitle').textContent = 'Disegno manuale';
-      document.getElementById('mapStatusSub').textContent = 'Tocca la mappa per aggiungere vertici (min 3)';
-    }
-
+    function startManualDraw() { stopGPSWatch(); drawMode='manual'; drawPoints=[]; mapStatusBar.classList.add('show'); mapStatusTitle.textContent='Disegno manuale'; mapStatusSub.textContent='Tocca la mappa (min 3 punti)'; }
     function toggleTrackGPS() {
-      if (drawMode === 'gps') {
-        finishDraw();
-        return;
-      }
+      if (drawMode === 'gps') return finishDraw();
       if (!navigator.geolocation) return showToast('GPS non supportato');
-      drawMode = 'gps';
-      drawPoints = [];
-      document.getElementById('btnTrackGPS').textContent = '⏹ Stop GPS';
-      document.getElementById('mapStatusBar').classList.add('show');
-      document.getElementById('mapStatusTitle').textContent = 'Tracciamento GPS attivo';
-      document.getElementById('mapStatusSub').textContent = 'Cammina o guida lungo il perimetro...';
-
-      watchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          if (pos.coords.accuracy > 35) return; // filtro accuratezza
-          const pt = [pos.coords.latitude, pos.coords.longitude];
-          const last = drawPoints[drawPoints.length - 1];
-          if (!last || map.distance(last, pt) > 3) {
-            drawPoints.push(pt);
-            map.setView(pt, 18);
-            updateDrawPreview();
-          }
-        },
-        (err) => showToast('Errore GPS: ' + err.message),
-        { enableHighAccuracy: true, maximumAge: 1000 }
-      );
+      drawMode='gps'; drawPoints=[]; btnTrackGPS.textContent='⏹ Stop GPS'; mapStatusBar.classList.add('show'); mapStatusTitle.textContent='Tracciamento GPS';
+      watchId = navigator.geolocation.watchPosition(pos => {
+        if (pos.coords.accuracy > 35) return;
+        const pt = [pos.coords.latitude, pos.coords.longitude];
+        const last = drawPoints[drawPoints.length - 1];
+        if (!last || map.distance(last, pt) > 3) { drawPoints.push(pt); map.setView(pt, 18); updateDrawPreview(); }
+      }, err => showToast('Errore GPS: ' + err.message), { enableHighAccuracy:true, maximumAge:1000 });
     }
-
-    function stopGPSWatch() {
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-        watchId = null;
-      }
-      document.getElementById('btnTrackGPS').textContent = '🛰️ Traccia GPS';
-    }
-
+    function stopGPSWatch() { if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; } btnTrackGPS.textContent = '🛰️ Traccia GPS'; }
     function updateDrawPreview() {
       if (drawPreviewLayer) map.removeLayer(drawPreviewLayer);
       if (drawPoints.length >= 3) {
-        drawPreviewLayer = L.polygon(drawPoints, { color: '#e09f3e', weight: 3, dashArray: '6,6', fillOpacity: 0.25 }).addTo(map);
+        drawPreviewLayer = L.polygon(drawPoints, { color:'#e09f3e', weight:3, dashArray:'6,6', fillOpacity:0.25 }).addTo(map);
         const ha = polygonAreaHa(drawPoints);
-        document.getElementById('mapStatusSub').textContent = `${drawPoints.length} punti • ${haToPertiche(ha).toFixed(2)} pert. (${ha.toFixed(2)} ha)`;
-      } else if (drawPoints.length > 0) {
-        drawPreviewLayer = L.polyline(drawPoints, { color: '#e09f3e', weight: 3 }).addTo(map);
-        document.getElementById('mapStatusSub').textContent = `${drawPoints.length} punti aggiunti`;
+        mapStatusSub.textContent = `${drawPoints.length} punti • ${haToPertiche(ha).toFixed(2)} pert. (${ha.toFixed(2)} ha)`;
+      } else if (drawPoints.length) {
+        drawPreviewLayer = L.polyline(drawPoints, { color:'#e09f3e', weight:3 }).addTo(map);
+        mapStatusSub.textContent = `${drawPoints.length} punti`;
       }
     }
+    function undoLastPoint() { drawPoints.pop(); updateDrawPreview(); }
+    function cancelDraw() { stopGPSWatch(); drawMode=null; drawPoints=[]; if (drawPreviewLayer){map.removeLayer(drawPreviewLayer);drawPreviewLayer=null;} mapStatusBar.classList.remove('show'); }
+    function finishDraw() { if (drawPoints.length < 3) return showToast('Servono almeno 3 punti'); stopGPSWatch(); pendingPolygonCoords=[...drawPoints]; const ha=polygonAreaHa(pendingPolygonCoords); cancelDraw(); openFieldModal(null, ha, pendingPolygonCoords); }
 
-    function undoLastPoint() {
-      drawPoints.pop();
-      updateDrawPreview();
-    }
-
-    function cancelDraw() {
-      stopGPSWatch();
-      drawMode = null;
-      drawPoints = [];
-      if (drawPreviewLayer) { map.removeLayer(drawPreviewLayer); drawPreviewLayer = null; }
-      document.getElementById('mapStatusBar').classList.remove('show');
-    }
-
-    function finishDraw() {
-      if (drawPoints.length < 3) return showToast('Servono almeno 3 punti');
-      stopGPSWatch();
-      pendingPolygonCoords = [...drawPoints];
-      const ha = polygonAreaHa(pendingPolygonCoords);
-      cancelDraw();
-      openFieldModal(null, ha, pendingPolygonCoords);
-    }
-
-    /* ============================
-       FIELDS
-    ============================ */
-    function updateClientsDatalist() {
-      const names = [...new Set([...fields.map(f => f.client), ...logs.map(l => l.client)].filter(Boolean))].sort();
-      document.getElementById('clientsDatalist').innerHTML = names.map(n => `<option value="${n}"></option>`).join('');
-    }
-
-    function openFieldModal(fieldId = null, prefillHa = null, coords = null) {
-      updateClientsDatalist();
-      document.getElementById('fPerticheLabel').textContent = `Superficie (${PERTICA_LABELS[perticaUnit]})`;
-      pendingPolygonCoords = coords || null;
+    /* FIELDS */
+    function openFieldModal(fieldId=null, prefillHa=null, coords=null) {
+      updateClientsDatalist(); fPerticheLabel.textContent = `Superficie (${PERTICA_LABELS[perticaUnit]})`; pendingPolygonCoords = coords || null;
+      ['fId','fClient','fName','fCrop','fHectares','fPertiche','fNotes'].forEach(k => document.getElementById(k).value='');
       if (fieldId) {
         const f = fields.find(x => x.id === fieldId);
-        document.getElementById('fieldModalTitle').textContent = 'Modifica Campo';
-        document.getElementById('fId').value = f.id;
-        document.getElementById('fClient').value = f.client;
-        document.getElementById('fName').value = f.name;
-        document.getElementById('fCrop').value = f.crop || '';
-        document.getElementById('fHectares').value = Number(f.hectares).toFixed(4);
-        document.getElementById('fPertiche').value = haToPertiche(f.hectares).toFixed(2);
-        document.getElementById('fNotes').value = f.notes || '';
-        pendingPolygonCoords = f.coords || null;
+        fieldModalTitle.textContent='Modifica Campo'; fId.value=f.id; fClient.value=f.client; fName.value=f.name; fCrop.value=f.crop||'';
+        fHectares.value=Number(f.hectares).toFixed(4); fPertiche.value=haToPertiche(f.hectares).toFixed(2); fNotes.value=f.notes||''; pendingPolygonCoords=f.coords||null;
       } else {
-        document.getElementById('fieldModalTitle').textContent = 'Nuovo Campo';
-        document.getElementById('fId').value = '';
-        document.getElementById('fClient').value = '';
-        document.getElementById('fName').value = '';
-        document.getElementById('fCrop').value = '';
-        document.getElementById('fHectares').value = prefillHa !== null ? prefillHa.toFixed(4) : '';
-        document.getElementById('fPertiche').value = prefillHa !== null ? haToPertiche(prefillHa).toFixed(2) : '';
-        document.getElementById('fNotes').value = '';
+        fieldModalTitle.textContent='Nuovo Campo';
+        if (prefillHa !== null) { fHectares.value=prefillHa.toFixed(4); fPertiche.value=haToPertiche(prefillHa).toFixed(2); }
       }
       openModal('fieldModal');
     }
-
-    function syncAreaFromPertiche() {
-      const p = parseFloat(document.getElementById('fPertiche').value);
-      document.getElementById('fHectares').value = isNaN(p) ? '' : perticheToHa(p).toFixed(4);
-    }
-    function syncAreaFromHectares() {
-      const ha = parseFloat(document.getElementById('fHectares').value);
-      document.getElementById('fPertiche').value = isNaN(ha) ? '' : haToPertiche(ha).toFixed(2);
-    }
-
+    function syncAreaFromPertiche() { const p = parseFloat(fPertiche.value); fHectares.value = isNaN(p)?'':perticheToHa(p).toFixed(4); }
+    function syncAreaFromHectares() { const ha = parseFloat(fHectares.value); fPertiche.value = isNaN(ha)?'':haToPertiche(ha).toFixed(2); }
     function saveField() {
-      const id = document.getElementById('fId').value;
-      const client = document.getElementById('fClient').value.trim();
-      const name = document.getElementById('fName').value.trim();
-      const crop = document.getElementById('fCrop').value.trim();
-      const ha = parseFloat(document.getElementById('fHectares').value) || 0;
-      const notes = document.getElementById('fNotes').value.trim();
+      const id=fId.value, client=fClient.value.trim(), name=fName.value.trim();
       if (!client || !name) return showToast('Inserisci cliente e nome campo');
-
-      if (id) {
-        const idx = fields.findIndex(x => x.id === id);
-        if (idx >= 0) fields[idx] = { ...fields[idx], client, name, crop, hectares: ha, notes, coords: pendingPolygonCoords };
-      } else {
-        fields.unshift({ id: uid(), client, name, crop, hectares: ha, notes, coords: pendingPolygonCoords });
-      }
-      saveAll();
-      updateClientsDatalist();
-      renderMapPolygons();
-      renderFieldsList();
-      renderTimerFieldList();
-      closeModal('fieldModal');
-      showToast('Campo salvato');
+      ensureClientExists(client);
+      const data = { id:id||uid(), client, name, crop:fCrop.value.trim(), hectares:parseFloat(fHectares.value)||0, notes:fNotes.value.trim(), coords:pendingPolygonCoords };
+      if (id) { const idx=fields.findIndex(x=>x.id===id); if(idx>=0) fields[idx]=data; } else fields.unshift(data);
+      saveAll(); updateClientsDatalist(); renderMapPolygons(); renderFieldsList(); renderTimerFieldList(); closeModal('fieldModal'); showToast('Campo salvato');
     }
-
-    function deleteField(id) {
-      if (!confirm('Eliminare questo campo?')) return;
-      fields = fields.filter(f => f.id !== id);
-      saveAll();
-      renderMapPolygons();
-      renderFieldsList();
-      renderTimerFieldList();
-      showToast('Campo eliminato');
-    }
-
-    function zoomToField(id) {
-      const f = fields.find(x => x.id === id);
-      if (!f || !f.coords || f.coords.length < 3) return showToast('Campo senza confini su mappa');
-      switchTab('map');
-      setTimeout(() => map.fitBounds(L.polygon(f.coords).getBounds(), { padding: [40, 40] }), 180);
-    }
-
+    function deleteField(id) { if (!confirm('Eliminare questo campo?')) return; fields=fields.filter(f=>f.id!==id); saveAll(); renderMapPolygons(); renderFieldsList(); renderTimerFieldList(); }
+    function zoomToField(id) { const f=fields.find(x=>x.id===id); if(!f||!f.coords||f.coords.length<3) return showToast('Senza confini su mappa'); switchTab('map'); setTimeout(()=>map.fitBounds(L.polygon(f.coords).getBounds(),{padding:[40,40]}),180); }
     function renderFieldsList() {
-      const q = (document.getElementById('fieldSearch').value || '').toLowerCase();
-      const filtered = fields.filter(f =>
-        (f.client + ' ' + f.name + ' ' + (f.crop || '')).toLowerCase().includes(q)
-      );
-      const container = document.getElementById('fieldsList');
-      if (!filtered.length) {
-        container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px;">Nessun campo trovato.</div>';
-        return;
-      }
-      container.innerHTML = filtered.map(f => `
+      const q=(fieldSearch.value||'').toLowerCase();
+      const filtered=fields.filter(f=>(f.client+' '+f.name+' '+(f.crop||'')).toLowerCase().includes(q));
+      fieldsList.innerHTML = filtered.length ? filtered.map(f=>`
         <div class="list-item">
-          <div class="list-item-head">
-            <div>
-              <div class="list-item-title">${f.name}</div>
-              <div class="list-item-meta">${f.client}${f.crop ? ' • ' + f.crop : ''}</div>
-            </div>
-            <span class="badge">${haToPertiche(f.hectares).toFixed(2)} pert.</span>
-          </div>
-          <div class="list-item-meta">
-            ${Number(f.hectares).toFixed(2)} ha ${f.notes ? ' • ' + f.notes : ''}
-          </div>
+          <div class="list-item-head"><div><div class="list-item-title">${f.name}</div><div class="list-item-meta">${f.client}${f.crop?' • '+f.crop:''}</div></div><span class="badge">${haToPertiche(f.hectares).toFixed(2)} pert.</span></div>
+          <div class="list-item-meta">${Number(f.hectares).toFixed(2)} ha${f.notes?' • '+f.notes:''}</div>
           <div class="list-item-actions">
-            ${f.coords && f.coords.length >= 3 ? `<button class="btn btn-sm btn-info" onclick="zoomToField('${f.id}')">Mappa</button>` : ''}
+            ${f.coords&&f.coords.length>=3?`<button class="btn btn-sm btn-info" onclick="zoomToField('${f.id}')">Mappa</button>`:''}
             <button class="btn btn-sm btn-secondary" onclick="openFieldModal('${f.id}')">Modifica</button>
             <button class="btn btn-sm btn-outline" onclick="deleteField('${f.id}')">Elimina</button>
           </div>
         </div>
-      `).join('');
+      `).join('') : '<div style="text-align:center;color:var(--muted);padding:16px;">Nessun campo trovato.</div>';
     }
 
-    /* ============================
-       FLEET (MEZZI E ATTREZZI)
-    ============================ */
-    function setFleetFilter(filter, btn) {
-      fleetFilter = filter;
-      document.querySelectorAll('#fleetFilters .chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      renderFleetList();
+    /* FLEET */
+    function setFleetFilter(filter, btn) { fleetFilter=filter; document.querySelectorAll('#fleetFilters .chip').forEach(c=>c.classList.remove('active')); btn.classList.add('active'); renderFleetList(); }
+    function toggleFleetFields() { const m=flType.value==='mezzo'; flMezzoExtra.style.display=m?'grid':'none'; flAttrezzoExtra.style.display=m?'none':'block'; }
+    function openFleetModal(id=null) {
+      const x = id ? fleet.find(i=>i.id===id) : null;
+      fleetModalTitle.textContent = x ? 'Modifica' : 'Nuovo Mezzo / Attrezzo';
+      ['flId','flName','flCategory','flCode','flYear','flPower','flHours','flWidth','flNotes'].forEach(k=>document.getElementById(k).value='');
+      flType.value = x ? x.type : 'mezzo'; flStatus.value = x ? x.status : 'Operativo';
+      if (x) { flId.value=x.id; flName.value=x.name; flCategory.value=x.category||''; flCode.value=x.code||''; flYear.value=x.year||''; flPower.value=x.power||''; flHours.value=x.hours??''; flWidth.value=x.width??''; flNotes.value=x.notes||''; }
+      toggleFleetFields(); openModal('fleetModal');
     }
-
-    function toggleFleetFields() {
-      const isMezzo = document.getElementById('flType').value === 'mezzo';
-      document.getElementById('flMezzoExtra').style.display = isMezzo ? 'grid' : 'none';
-      document.getElementById('flAttrezzoExtra').style.display = isMezzo ? 'none' : 'block';
-    }
-
-    function openFleetModal(id = null) {
-      if (id) {
-        const x = fleet.find(i => i.id === id);
-        document.getElementById('fleetModalTitle').textContent = 'Modifica ' + (x.type === 'mezzo' ? 'Mezzo' : 'Attrezzo');
-        document.getElementById('flId').value = x.id;
-        document.getElementById('flType').value = x.type;
-        document.getElementById('flStatus').value = x.status || 'Operativo';
-        document.getElementById('flName').value = x.name;
-        document.getElementById('flCategory').value = x.category || '';
-        document.getElementById('flCode').value = x.code || '';
-        document.getElementById('flYear').value = x.year || '';
-        document.getElementById('flPower').value = x.power || '';
-        document.getElementById('flHours').value = x.hours ?? '';
-        document.getElementById('flWidth').value = x.width ?? '';
-        document.getElementById('flNotes').value = x.notes || '';
-      } else {
-        document.getElementById('fleetModalTitle').textContent = 'Nuovo Mezzo / Attrezzo';
-        document.getElementById('flId').value = '';
-        document.getElementById('flType').value = 'mezzo';
-        document.getElementById('flStatus').value = 'Operativo';
-        document.getElementById('flName').value = '';
-        document.getElementById('flCategory').value = '';
-        document.getElementById('flCode').value = '';
-        document.getElementById('flYear').value = '';
-        document.getElementById('flPower').value = '';
-        document.getElementById('flHours').value = '';
-        document.getElementById('flWidth').value = '';
-        document.getElementById('flNotes').value = '';
-      }
-      toggleFleetFields();
-      openModal('fleetModal');
-    }
-
     function saveFleetItem() {
-      const id = document.getElementById('flId').value;
-      const type = document.getElementById('flType').value;
-      const name = document.getElementById('flName').value.trim();
-      if (!name) return showToast('Inserisci il nome/modello');
-      const item = {
-        id: id || uid(),
-        type,
-        status: document.getElementById('flStatus').value,
-        name,
-        category: document.getElementById('flCategory').value.trim(),
-        code: document.getElementById('flCode').value.trim(),
-        year: document.getElementById('flYear').value ? Number(document.getElementById('flYear').value) : '',
-        power: document.getElementById('flPower').value ? Number(document.getElementById('flPower').value) : '',
-        hours: document.getElementById('flHours').value ? Number(document.getElementById('flHours').value) : 0,
-        width: document.getElementById('flWidth').value ? Number(document.getElementById('flWidth').value) : '',
-        notes: document.getElementById('flNotes').value.trim()
-      };
-      if (id) {
-        const idx = fleet.findIndex(x => x.id === id);
-        if (idx >= 0) fleet[idx] = item;
-      } else {
-        fleet.unshift(item);
-      }
-      saveAll();
-      populateFleetSelects();
-      renderFleetList();
-      closeModal('fleetModal');
-      showToast('Salvato');
+      const id=flId.value, name=flName.value.trim(); if(!name) return showToast('Inserisci nome/modello');
+      const item = { id:id||uid(), type:flType.value, status:flStatus.value, name, category:flCategory.value.trim(), code:flCode.value.trim(), year:flYear.value?Number(flYear.value):'', power:flPower.value?Number(flPower.value):'', hours:flHours.value?Number(flHours.value):0, width:flWidth.value?Number(flWidth.value):'', notes:flNotes.value.trim() };
+      if (id){const idx=fleet.findIndex(x=>x.id===id); if(idx>=0) fleet[idx]=item;} else fleet.unshift(item);
+      saveAll(); populateFleetSelects(); renderFleetList(); closeModal('fleetModal'); showToast('Salvato');
     }
-
-    function deleteFleetItem(id) {
-      if (!confirm('Eliminare questo elemento?')) return;
-      fleet = fleet.filter(x => x.id !== id);
-      saveAll();
-      populateFleetSelects();
-      renderFleetList();
-      showToast('Eliminato');
-    }
-
+    function deleteFleetItem(id) { if(!confirm('Eliminare?')) return; fleet=fleet.filter(x=>x.id!==id); saveAll(); populateFleetSelects(); renderFleetList(); }
     function renderFleetList() {
-      const q = (document.getElementById('fleetSearch').value || '').toLowerCase();
-      const filtered = fleet.filter(x => {
-        if (fleetFilter === 'mezzo' && x.type !== 'mezzo') return false;
-        if (fleetFilter === 'attrezzo' && x.type !== 'attrezzo') return false;
-        if (fleetFilter === 'manutenzione' && x.status !== 'In manutenzione') return false;
-        return (x.name + ' ' + (x.category || '') + ' ' + (x.code || '')).toLowerCase().includes(q);
-      });
-      const container = document.getElementById('fleetList');
-      if (!filtered.length) {
-        container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px;">Nessun mezzo o attrezzo trovato.</div>';
-        return;
-      }
-      container.innerHTML = filtered.map(x => {
-        const statusCls = x.status === 'Operativo' ? 'badge' : (x.status === 'In manutenzione' ? 'badge badge-warn' : 'badge badge-danger');
-        return `
-          <div class="list-item">
-            <div class="list-item-head">
-              <div>
-                <div class="list-item-title">${x.type === 'mezzo' ? '🚜' : '🛠️'} ${x.name}</div>
-                <div class="list-item-meta">${x.category || (x.type === 'mezzo' ? 'Mezzo' : 'Attrezzo')}${x.code ? ' • ' + x.code : ''}</div>
-              </div>
-              <span class="${statusCls}">${x.status}</span>
-            </div>
-            <div class="list-item-meta">
-              ${x.type === 'mezzo'
-                ? `${x.year ? 'Anno ' + x.year + ' • ' : ''}${x.power ? x.power + ' CV • ' : ''}Ore: <b>${Number(x.hours || 0).toFixed(1)} h</b>`
-                : `${x.width ? 'Larghezza: ' + x.width + ' m' : ''}`
-              }
-              ${x.notes ? `<br/>${x.notes}` : ''}
-            </div>
-            <div class="list-item-actions">
-              <button class="btn btn-sm btn-secondary" onclick="openFleetModal('${x.id}')">Modifica</button>
-              <button class="btn btn-sm btn-outline" onclick="deleteFleetItem('${x.id}')">Elimina</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const q=(fleetSearch.value||'').toLowerCase();
+      const filtered=fleet.filter(x=>(fleetFilter==='all'||(fleetFilter==='manutenzione'?x.status==='In manutenzione':x.type===fleetFilter))&&(x.name+' '+(x.category||'')+' '+(x.code||'')).toLowerCase().includes(q));
+      fleetList.innerHTML = filtered.length ? filtered.map(x=>`
+        <div class="list-item">
+          <div class="list-item-head"><div><div class="list-item-title">${x.type==='mezzo'?'🚜':'🛠️'} ${x.name}</div><div class="list-item-meta">${x.category||''}${x.code?' • '+x.code:''}</div></div><span class="badge ${x.status==='Operativo'?'':x.status==='In manutenzione'?'badge-warn':'badge-danger'}">${x.status}</span></div>
+          <div class="list-item-meta">${x.type==='mezzo'?`${x.year?'Anno '+x.year+' • ':''}${x.power?x.power+' CV • ':''}Ore: <b>${Number(x.hours||0).toFixed(1)} h</b>`:`${x.width?'Larghezza: '+x.width+' m':''}`}${x.notes?`<br/>${x.notes}`:''}</div>
+          <div class="list-item-actions"><button class="btn btn-sm btn-secondary" onclick="openFleetModal('${x.id}')">Modifica</button><button class="btn btn-sm btn-outline" onclick="deleteFleetItem('${x.id}')">Elimina</button></div>
+        </div>
+      `).join('') : '<div style="text-align:center;color:var(--muted);padding:16px;">Nessun mezzo o attrezzo.</div>';
     }
-
     function populateFleetSelects() {
-      const mezzi = fleet.filter(x => x.type === 'mezzo');
-      const attrezzi = fleet.filter(x => x.type === 'attrezzo');
-      const mOpts = '<option value="">-- Nessuno --</option>' + mezzi.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-      const aOpts = '<option value="">-- Nessuno --</option>' + attrezzi.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
-
-      document.getElementById('timerMachine').innerHTML = mOpts;
-      document.getElementById('timerImplement').innerHTML = aOpts;
-      document.getElementById('timerMachine').value = timerState.machineId || '';
-      document.getElementById('timerImplement').value = timerState.implementId || '';
-
-      document.getElementById('lMachine').innerHTML = mOpts;
-      document.getElementById('lImplement').innerHTML = aOpts;
+      const mOpts = '<option value="">-- Nessuno --</option>' + fleet.filter(x=>x.type==='mezzo').map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+      const aOpts = '<option value="">-- Nessuno --</option>' + fleet.filter(x=>x.type==='attrezzo').map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+      timerMachine.innerHTML=mOpts; timerImplement.innerHTML=aOpts; timerMachine.value=timerState.machineId||''; timerImplement.value=timerState.implementId||'';
+      lMachine.innerHTML=mOpts; lImplement.innerHTML=aOpts;
     }
 
-    /* ============================
-       TIMER ATTIVITÀ (PERSISTENTE)
-    ============================ */
-    function getElapsedMs() {
-      let ms = timerState.accumulatedMs || 0;
-      if (timerState.running && timerState.startedAt) {
-        ms += (Date.now() - timerState.startedAt);
-      }
-      return Math.max(0, ms);
-    }
-
-    function saveTimerState() {
-      localStorage.setItem(LS_TIMER, JSON.stringify(timerState));
-    }
-
-    function saveTimerDraft() {
-      timerState.client = document.getElementById('timerClient').value;
-      timerState.task = document.getElementById('timerTask').value;
-      timerState.date = document.getElementById('timerDate').value;
-      timerState.machineId = document.getElementById('timerMachine').value;
-      timerState.implementId = document.getElementById('timerImplement').value;
-      timerState.notes = document.getElementById('timerNotes').value;
-      saveTimerState();
-    }
-
+    /* TIMER */
+    function getElapsedMs() { let ms=timerState.accumulatedMs||0; if(timerState.running&&timerState.startedAt) ms+=(Date.now()-timerState.startedAt); return Math.max(0,ms); }
+    function saveTimerState() { localStorage.setItem(LS_TIMER, JSON.stringify(timerState)); }
+    function saveTimerDraft() { timerState.client=timerClient.value; timerState.task=timerTask.value; timerState.date=timerDate.value; timerState.machineId=timerMachine.value; timerState.implementId=timerImplement.value; timerState.notes=timerNotes.value; saveTimerState(); }
     function renderTimerUI() {
-      const ms = getElapsedMs();
-      const txt = formatMs(ms);
-      document.getElementById('timerClock').textContent = txt;
-      document.getElementById('headerTimerText').textContent = txt;
-
-      const active = timerState.running || ms > 0;
-      document.getElementById('headerTimerBadge').classList.toggle('show', active);
-      document.getElementById('navTimerDot').classList.toggle('show', timerState.running);
-
-      document.getElementById('btnTimerStart').style.display = timerState.running ? 'none' : 'inline-flex';
-      document.getElementById('btnTimerStart').textContent = ms > 0 ? '▶ Riprendi' : '▶ Avvia Timer';
-      document.getElementById('btnTimerPause').style.display = timerState.running ? 'inline-flex' : 'none';
-      document.getElementById('btnTimerStop').style.display = active ? 'inline-flex' : 'none';
-
-      document.getElementById('timerStatusLabel').textContent = timerState.running
-        ? 'Lavorazione in corso (attivo anche in background)'
-        : (ms > 0 ? 'Timer in pausa' : 'Pronto per iniziare la lavorazione');
+      const ms=getElapsedMs(), txt=formatMs(ms), active=timerState.running||ms>0;
+      timerClock.textContent=txt; headerTimerText.textContent=txt;
+      headerTimerBadge.classList.toggle('show',active); navTimerDot.classList.toggle('show',timerState.running);
+      btnTimerStart.style.display=timerState.running?'none':'inline-flex'; btnTimerStart.textContent=ms>0?'▶ Riprendi':'▶ Avvia Timer';
+      btnTimerPause.style.display=timerState.running?'inline-flex':'none'; btnTimerStop.style.display=active?'inline-flex':'none';
+      timerStatusLabel.textContent=timerState.running?'In corso (attivo anche in background)':(ms>0?'In pausa':'Pronto');
     }
-
-    function startOrResumeTimer() {
-      saveTimerDraft();
-      if (!timerState.running) {
-        timerState.running = true;
-        timerState.startedAt = Date.now();
-        saveTimerState();
-      }
-      renderTimerUI();
-      showToast('Timer avviato');
-    }
-
-    function pauseTimer() {
-      if (timerState.running) {
-        timerState.accumulatedMs = getElapsedMs();
-        timerState.running = false;
-        timerState.startedAt = null;
-        saveTimerState();
-      }
-      renderTimerUI();
-      showToast('Timer in pausa');
-    }
-
-    function resetTimerConfirm() {
-      if (!confirm('Azzerare il timer e i campi selezionati?')) return;
-      timerState = {
-        running: false, startedAt: null, accumulatedMs: 0,
-        client: '', task: 'Aratura', date: new Date().toISOString().slice(0,10),
-        machineId: '', implementId: '', fieldIds: [], notes: ''
-      };
-      saveTimerState();
-      loadTimerInputs();
-      renderTimerUI();
-    }
-
-    function loadTimerInputs() {
-      document.getElementById('timerClient').value = timerState.client || '';
-      document.getElementById('timerTask').value = timerState.task || 'Aratura';
-      document.getElementById('timerDate').value = timerState.date || new Date().toISOString().slice(0,10);
-      document.getElementById('timerNotes').value = timerState.notes || '';
-      populateFleetSelects();
-      renderTimerFieldList();
-    }
-
+    function startOrResumeTimer() { saveTimerDraft(); if(!timerState.running){timerState.running=true;timerState.startedAt=Date.now();saveTimerState();} renderTimerUI(); showToast('Timer avviato'); }
+    function pauseTimer() { if(timerState.running){timerState.accumulatedMs=getElapsedMs();timerState.running=false;timerState.startedAt=null;saveTimerState();} renderTimerUI(); showToast('Timer in pausa'); }
+    function resetTimerConfirm() { if(!confirm('Azzerare il timer?')) return; timerState={running:false,startedAt:null,accumulatedMs:0,client:'',task:'Aratura',date:new Date().toISOString().slice(0,10),machineId:'',implementId:'',fieldIds:[],notes:''}; saveTimerState(); loadTimerInputs(); renderTimerUI(); }
+    function loadTimerInputs() { timerClient.value=timerState.client||''; timerTask.value=timerState.task||'Aratura'; timerDate.value=timerState.date||new Date().toISOString().slice(0,10); timerNotes.value=timerState.notes||''; populateFleetSelects(); renderTimerFieldList(); }
     function renderTimerFieldList() {
-      const clientFilter = (document.getElementById('timerClient').value || '').trim().toLowerCase();
-      const sorted = [...fields].sort((a, b) => {
-        const am = clientFilter && a.client.toLowerCase().includes(clientFilter) ? 0 : 1;
-        const bm = clientFilter && b.client.toLowerCase().includes(clientFilter) ? 0 : 1;
-        return am - bm;
-      });
-      const container = document.getElementById('timerFieldList');
-      if (!sorted.length) {
-        container.innerHTML = '<div style="padding:10px;font-size:12px;color:var(--muted);">Nessun campo registrato. Usa "+ Nuovo Campo".</div>';
-      } else {
-        container.innerHTML = sorted.map(f => {
-          const checked = timerState.fieldIds.includes(f.id) ? 'checked' : '';
-          return `
-            <label class="field-check-item">
-              <input type="checkbox" ${checked} onchange="toggleTimerField('${f.id}')" />
-              <div>
-                <div style="font-weight:700;font-size:14px;">${f.name}</div>
-                <div style="font-size:11px;color:var(--muted);">${f.client} • ${haToPertiche(f.hectares).toFixed(2)} pert.</div>
-              </div>
-            </label>
-          `;
-        }).join('');
-      }
-      const sel = fields.filter(f => timerState.fieldIds.includes(f.id));
-      const totHa = sel.reduce((s, f) => s + Number(f.hectares || 0), 0);
-      document.getElementById('timerSelectedSummary').textContent = sel.length
-        ? `${sel.length} campi selezionati • Tot: ${haToPertiche(totHa).toFixed(2)} pert. (${totHa.toFixed(2)} ha)`
-        : 'Nessun campo selezionato';
+      const cf=(timerClient.value||'').trim().toLowerCase();
+      const sorted=[...fields].sort((a,b)=>(cf&&a.client.toLowerCase().includes(cf)?0:1)-(cf&&b.client.toLowerCase().includes(cf)?0:1));
+      timerFieldList.innerHTML = sorted.length ? sorted.map(f=>`<label class="field-check-item"><input type="checkbox" ${timerState.fieldIds.includes(f.id)?'checked':''} onchange="toggleTimerField('${f.id}')" /><div><div style="font-weight:700;font-size:14px;">${f.name}</div><div style="font-size:11px;color:var(--muted);">${f.client} • ${haToPertiche(f.hectares).toFixed(2)} pert.</div></div></label>`).join('') : '<div style="padding:10px;font-size:12px;color:var(--muted);">Nessun campo registrato.</div>';
+      const sel=fields.filter(f=>timerState.fieldIds.includes(f.id)), totHa=sel.reduce((s,f)=>s+Number(f.hectares||0),0);
+      timerSelectedSummary.textContent = sel.length ? `${sel.length} campi • ${haToPertiche(totHa).toFixed(2)} pert. (${totHa.toFixed(2)} ha)` : 'Nessun campo selezionato';
     }
-
-    function toggleTimerField(id) {
-      if (timerState.fieldIds.includes(id)) {
-        timerState.fieldIds = timerState.fieldIds.filter(x => x !== id);
-      } else {
-        timerState.fieldIds.push(id);
-      }
-      saveTimerState();
-      renderTimerFieldList();
-    }
-
-    function toggleInlineField() {
-      document.getElementById('inlineNewFieldBox').classList.toggle('show');
-    }
-
+    function toggleTimerField(id) { timerState.fieldIds=timerState.fieldIds.includes(id)?timerState.fieldIds.filter(x=>x!==id):[...timerState.fieldIds,id]; saveTimerState(); renderTimerFieldList(); }
+    function toggleInlineField() { inlineNewFieldBox.classList.toggle('show'); }
     function saveInlineField() {
-      const client = (document.getElementById('timerClient').value || 'Cliente generico').trim();
-      const name = document.getElementById('inlineFieldName').value.trim();
-      const pert = parseFloat(document.getElementById('inlineFieldPertiche').value) || 0;
-      if (!name) return showToast('Inserisci nome campo');
-      const nf = { id: uid(), client, name, crop: '', hectares: perticheToHa(pert), notes: '', coords: null };
-      fields.unshift(nf);
-      timerState.fieldIds.push(nf.id);
-      saveAll();
-      saveTimerState();
-      updateClientsDatalist();
-      document.getElementById('inlineFieldName').value = '';
-      document.getElementById('inlineFieldPertiche').value = '';
-      toggleInlineField();
-      renderTimerFieldList();
-      showToast('Campo aggiunto e selezionato');
+      const client=(timerClient.value||'Cliente generico').trim(), name=inlineFieldName.value.trim(), pert=parseFloat(inlineFieldPertiche.value)||0;
+      if(!name) return showToast('Inserisci nome campo');
+      ensureClientExists(client); const nf={id:uid(),client,name,crop:'',hectares:perticheToHa(pert),notes:'',coords:null};
+      fields.unshift(nf); timerState.fieldIds.push(nf.id); saveAll(); saveTimerState(); updateClientsDatalist();
+      inlineFieldName.value=''; inlineFieldPertiche.value=''; toggleInlineField(); renderTimerFieldList(); showToast('Campo aggiunto');
     }
-
     function openFinishTimerModal() {
       pauseTimer();
-      const hours = (getElapsedMs() / 3600000).toFixed(2);
-      const selFields = fields.filter(f => timerState.fieldIds.includes(f.id)).map(f => f.name).join(', ');
-      openLogModal(null, {
-        date: timerState.date || new Date().toISOString().slice(0,10),
-        client: timerState.client,
-        fields: selFields,
-        task: timerState.task,
-        hours: Math.max(0.01, Number(hours)).toFixed(2),
-        machineId: timerState.machineId,
-        implementId: timerState.implementId,
-        notes: timerState.notes,
-        fromTimer: true
-      });
+      const selFields=fields.filter(f=>timerState.fieldIds.includes(f.id)).map(f=>f.name).join(', ');
+      openLogModal(null, { date:timerState.date, client:timerState.client, fields:selFields, task:timerState.task, hours:Math.max(0.01,Number((getElapsedMs()/3600000).toFixed(2))).toFixed(2), machineId:timerState.machineId, implementId:timerState.implementId, notes:timerState.notes, fromTimer:true });
     }
 
-    /* ============================
-       LOGS & SUMMARY
-    ============================ */
-    let savingFromTimer = false;
-
-    function openLogModal(id = null, prefill = null) {
-      updateClientsDatalist();
-      populateFleetSelects();
-      savingFromTimer = !!(prefill && prefill.fromTimer);
-      if (id) {
-        const l = logs.find(x => x.id === id);
-        document.getElementById('logModalTitle').textContent = 'Modifica Lavorazione';
-        document.getElementById('lId').value = l.id;
-        document.getElementById('lDate').value = l.date;
-        document.getElementById('lHours').value = l.hours;
-        document.getElementById('lClient').value = l.client;
-        document.getElementById('lFields').value = l.fields || '';
-        document.getElementById('lTask').value = l.task;
-        document.getElementById('lMachine').value = l.machineId || '';
-        document.getElementById('lImplement').value = l.implementId || '';
-        document.getElementById('lNotes').value = l.notes || '';
-        document.getElementById('lUpdateEngineHours').checked = false;
-      } else {
-        document.getElementById('logModalTitle').textContent = savingFromTimer ? 'Salva attività dal Timer' : 'Registra Lavorazione';
-        document.getElementById('lId').value = '';
-        document.getElementById('lDate').value = prefill?.date || new Date().toISOString().slice(0,10);
-        document.getElementById('lHours').value = prefill?.hours || '';
-        document.getElementById('lClient').value = prefill?.client || '';
-        document.getElementById('lFields').value = prefill?.fields || '';
-        document.getElementById('lTask').value = prefill?.task || 'Aratura';
-        document.getElementById('lMachine').value = prefill?.machineId || '';
-        document.getElementById('lImplement').value = prefill?.implementId || '';
-        document.getElementById('lNotes').value = prefill?.notes || '';
-        document.getElementById('lUpdateEngineHours').checked = true;
-      }
+    /* LOGS & SUMMARY */
+    function openLogModal(id=null, prefill=null) {
+      updateClientsDatalist(); populateFleetSelects(); savingFromTimer=!!(prefill&&prefill.fromTimer);
+      ['lId','lHours','lClient','lFields','lNotes'].forEach(k=>document.getElementById(k).value='');
+      lDate.value=new Date().toISOString().slice(0,10); lTask.value='Aratura'; lMachine.value=''; lImplement.value=''; lUpdateEngineHours.checked=!id;
+      if (id) { const l=logs.find(x=>x.id===id); logModalTitle.textContent='Modifica Lavorazione'; lId.value=l.id; lDate.value=l.date; lHours.value=l.hours; lClient.value=l.client; lFields.value=l.fields||''; lTask.value=l.task; lMachine.value=l.machineId||''; lImplement.value=l.implementId||''; lNotes.value=l.notes||''; }
+      else if (prefill) { logModalTitle.textContent=savingFromTimer?'Salva attività dal Timer':'Registra Lavorazione'; lDate.value=prefill.date; lHours.value=prefill.hours; lClient.value=prefill.client; lFields.value=prefill.fields; lTask.value=prefill.task; lMachine.value=prefill.machineId||''; lImplement.value=prefill.implementId||''; lNotes.value=prefill.notes||''; }
       openModal('logModal');
     }
-
     function saveLog() {
-      const id = document.getElementById('lId').value;
-      const client = document.getElementById('lClient').value.trim();
-      const hours = parseFloat(document.getElementById('lHours').value) || 0;
-      if (!client || hours <= 0) return showToast('Inserisci cliente e ore valide');
-
-      const mId = document.getElementById('lMachine').value;
-      const aId = document.getElementById('lImplement').value;
-      const mObj = fleet.find(x => x.id === mId);
-      const aObj = fleet.find(x => x.id === aId);
-
-      const entry = {
-        id: id || uid(),
-        date: document.getElementById('lDate').value,
-        client,
-        fields: document.getElementById('lFields').value.trim(),
-        task: document.getElementById('lTask').value,
-        hours,
-        machineId: mId,
-        machineName: mObj ? mObj.name : '',
-        implementId: aId,
-        implementName: aObj ? aObj.name : '',
-        notes: document.getElementById('lNotes').value.trim()
-      };
-
-      if (id) {
-        const idx = logs.findIndex(x => x.id === id);
-        if (idx >= 0) logs[idx] = entry;
-      } else {
-        logs.unshift(entry);
-        if (mObj && document.getElementById('lUpdateEngineHours').checked) {
-          mObj.hours = Number(((Number(mObj.hours) || 0) + hours).toFixed(1));
-        }
-      }
-
-      if (savingFromTimer) {
-        timerState.running = false;
-        timerState.startedAt = null;
-        timerState.accumulatedMs = 0;
-        timerState.fieldIds = [];
-        timerState.notes = '';
-        saveTimerState();
-        loadTimerInputs();
-        renderTimerUI();
-      }
-
-      saveAll();
-      renderLogsList();
-      renderSummary();
-      renderFleetList();
-      closeModal('logModal');
-      showToast('Lavorazione salvata');
+      const id=lId.value, client=lClient.value.trim(), hours=parseFloat(lHours.value)||0;
+      if(!client||hours<=0) return showToast('Inserisci cliente e ore valide');
+      ensureClientExists(client);
+      const mObj=fleet.find(x=>x.id===lMachine.value), aObj=fleet.find(x=>x.id===lImplement.value);
+      const entry={ id:id||uid(), date:lDate.value, client, fields:lFields.value.trim(), task:lTask.value, hours, machineId:lMachine.value, machineName:mObj?mObj.name:'', implementId:lImplement.value, implementName:aObj?aObj.name:'', notes:lNotes.value.trim() };
+      if(id){const idx=logs.findIndex(x=>x.id===id);if(idx>=0)logs[idx]=entry;} else { logs.unshift(entry); if(mObj&&lUpdateEngineHours.checked) mObj.hours=Number(((Number(mObj.hours)||0)+hours).toFixed(1)); }
+      if(savingFromTimer){timerState.running=false;timerState.startedAt=null;timerState.accumulatedMs=0;timerState.fieldIds=[];timerState.notes='';saveTimerState();loadTimerInputs();renderTimerUI();}
+      savingFromTimer=false; saveAll(); renderLogsList(); renderSummary(); renderFleetList(); closeModal('logModal'); showToast('Lavorazione salvata');
     }
-
-    function deleteLog(id) {
-      if (!confirm('Eliminare questa lavorazione?')) return;
-      logs = logs.filter(l => l.id !== id);
-      saveAll();
-      renderLogsList();
-      renderSummary();
-      showToast('Lavorazione eliminata');
-    }
-
+    function deleteLog(id) { if(!confirm('Eliminare?')) return; logs=logs.filter(l=>l.id!==id); saveAll(); renderLogsList(); renderSummary(); }
     function renderLogsList() {
-      const q = (document.getElementById('logSearch').value || '').toLowerCase();
-      const filtered = logs.filter(l =>
-        (l.client + ' ' + l.task + ' ' + (l.fields || '') + ' ' + (l.machineName || '') + ' ' + (l.implementName || '')).toLowerCase().includes(q)
-      );
-      const container = document.getElementById('logsList');
-      if (!filtered.length) {
-        container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px;">Nessuna lavorazione registrata.</div>';
-        return;
-      }
-      container.innerHTML = filtered.map(l => `
+      const q=(logSearch.value||'').toLowerCase();
+      const filtered=logs.filter(l=>(l.client+' '+l.task+' '+(l.fields||'')+' '+(l.machineName||'')+' '+(l.implementName||'')).toLowerCase().includes(q));
+      logsList.innerHTML = filtered.length ? filtered.map(l=>`
         <div class="list-item">
-          <div class="list-item-head">
-            <div>
-              <div class="list-item-title">${l.task} — ${l.client}</div>
-              <div class="list-item-meta">${l.date}${l.fields ? ' • Campi: ' + l.fields : ''}</div>
-            </div>
-            <span class="badge">${Number(l.hours).toFixed(2)} h</span>
-          </div>
-          <div class="list-item-meta">
-            ${l.machineName ? '🚜 ' + l.machineName : ''}${l.implementName ? ' • 🛠️ ' + l.implementName : ''}
-            ${l.notes ? `<br/>${l.notes}` : ''}
-          </div>
-          <div class="list-item-actions">
-            <button class="btn btn-sm btn-secondary" onclick="openLogModal('${l.id}')">Modifica</button>
-            <button class="btn btn-sm btn-outline" onclick="deleteLog('${l.id}')">Elimina</button>
-          </div>
+          <div class="list-item-head"><div><div class="list-item-title">${l.task} — ${l.client}</div><div class="list-item-meta">${l.date}${l.fields?' • Campi: '+l.fields:''}</div></div><span class="badge">${Number(l.hours).toFixed(2)} h</span></div>
+          <div class="list-item-meta">${l.machineName?'🚜 '+l.machineName:''}${l.implementName?' • 🛠️ '+l.implementName:''}${l.notes?`<br/>${l.notes}`:''}</div>
+          <div class="list-item-actions"><button class="btn btn-sm btn-secondary" onclick="openLogModal('${l.id}')">Modifica</button><button class="btn btn-sm btn-outline" onclick="deleteLog('${l.id}')">Elimina</button></div>
         </div>
-      `).join('');
+      `).join('') : '<div style="text-align:center;color:var(--muted);padding:16px;">Nessuna lavorazione.</div>';
     }
-
-    function changePerticaUnit() {
-      perticaUnit = document.getElementById('perticaSelect').value;
-      localStorage.setItem(LS_UNIT, perticaUnit);
-      renderMapPolygons();
-      renderFieldsList();
-      renderTimerFieldList();
-      renderSummary();
-      showToast('Unità impostata: ' + PERTICA_LABELS[perticaUnit]);
-    }
-
+    function changePerticaUnit() { perticaUnit=perticaSelect.value; localStorage.setItem(LS_UNIT,perticaUnit); renderMapPolygons(); renderClientsList(); renderFieldsList(); renderTimerFieldList(); renderSummary(); showToast('Unità: '+PERTICA_LABELS[perticaUnit]); }
     function renderSummary() {
-      const totHa = fields.reduce((s, f) => s + Number(f.hectares || 0), 0);
-      const totHours = logs.reduce((s, l) => s + Number(l.hours || 0), 0);
-      document.getElementById('thPerticaLabel').textContent = PERTICA_LABELS[perticaUnit];
-      document.getElementById('kpiGrid').innerHTML = `
-        <div class="kpi-card"><div class="kpi-val">${fields.length}</div><div class="kpi-lbl">Campi totali</div></div>
-        <div class="kpi-card"><div class="kpi-val">${haToPertiche(totHa).toFixed(1)}</div><div class="kpi-lbl">${PERTICA_LABELS[perticaUnit]}</div></div>
-        <div class="kpi-card"><div class="kpi-val">${totHours.toFixed(1)} h</div><div class="kpi-lbl">Ore registrate</div></div>
-        <div class="kpi-card"><div class="kpi-val">${fleet.length}</div><div class="kpi-lbl">Mezzi e attrezzi</div></div>
-      `;
-
-      const byClient = {};
-      fields.forEach(f => {
-        if (!byClient[f.client]) byClient[f.client] = { count: 0, ha: 0, hours: 0 };
-        byClient[f.client].count++;
-        byClient[f.client].ha += Number(f.hectares || 0);
-      });
-      logs.forEach(l => {
-        if (!byClient[l.client]) byClient[l.client] = { count: 0, ha: 0, hours: 0 };
-        byClient[l.client].hours += Number(l.hours || 0);
-      });
-
-      document.getElementById('summaryTableBody').innerHTML = Object.entries(byClient).map(([c, v]) => `
-        <tr>
-          <td><strong>${c}</strong></td>
-          <td>${v.count}</td>
-          <td>${haToPertiche(v.ha).toFixed(2)}</td>
-          <td>${v.hours.toFixed(2)} h</td>
-        </tr>
-      `).join('');
+      const totHa=fields.reduce((s,f)=>s+Number(f.hectares||0),0), totHours=logs.reduce((s,l)=>s+Number(l.hours||0),0);
+      thPerticaLabel.textContent=PERTICA_LABELS[perticaUnit];
+      kpiGrid.innerHTML=`<div class="kpi-card"><div class="kpi-val">${clients.length}</div><div class="kpi-lbl">Clienti</div></div><div class="kpi-card"><div class="kpi-val">${haToPertiche(totHa).toFixed(1)}</div><div class="kpi-lbl">${PERTICA_LABELS[perticaUnit]}</div></div><div class="kpi-card"><div class="kpi-val">${totHours.toFixed(1)} h</div><div class="kpi-lbl">Ore registrate</div></div><div class="kpi-card"><div class="kpi-val">${fleet.length}</div><div class="kpi-lbl">Mezzi e attrezzi</div></div>`;
+      const byClient={};
+      fields.forEach(f=>{byClient[f.client]=byClient[f.client]||{count:0,ha:0,hours:0};byClient[f.client].count++;byClient[f.client].ha+=Number(f.hectares||0);});
+      logs.forEach(l=>{byClient[l.client]=byClient[l.client]||{count:0,ha:0,hours:0};byClient[l.client].hours+=Number(l.hours||0);});
+      summaryTableBody.innerHTML=Object.entries(byClient).map(([c,v])=>`<tr><td><strong>${c}</strong></td><td>${v.count}</td><td>${haToPertiche(v.ha).toFixed(2)}</td><td>${v.hours.toFixed(2)} h</td></tr>`).join('');
     }
 
-    /* ============================
-       EXPORT / IMPORT
-    ============================ */
+    /* ATTENDANCE & EMPLOYER SUMMARY */
+    function timeToMinutes(t) { if(!t||!t.includes(':')) return null; const [h,m]=t.split(':').map(Number); return (Number.isNaN(h)||Number.isNaN(m))?null:h*60+m; }
+    function calcAttendanceMinutes(rec) {
+      const s=timeToMinutes(rec.in), e=timeToMinutes(rec.out); if(s===null||e===null) return 0;
+      let tot=e-s; if(tot<0) tot+=1440;
+      const bs=timeToMinutes(rec.breakStart), be=timeToMinutes(rec.breakEnd);
+      if(bs!==null&&be!==null){let brk=be-bs;if(brk<0)brk+=1440;if(brk>0&&brk<tot)tot-=brk;}
+      return Math.max(0,tot);
+    }
+    function loadAttendanceForDate() {
+      const d=attDate.value||new Date().toISOString().slice(0,10); attDate.value=d;
+      const r=attendance.find(x=>x.date===d)||{};
+      attIn.value=r.in||''; attOut.value=r.out||''; attBreakStart.value=r.breakStart||''; attBreakEnd.value=r.breakEnd||''; attNote.value=r.note||'';
+      attNetSummary.textContent=`Netto: ${(calcAttendanceMinutes(r)/60).toFixed(2)} h`;
+    }
+    function saveAttendanceForm() {
+      const d=attDate.value||new Date().toISOString().slice(0,10);
+      const rec={date:d,in:attIn.value,out:attOut.value,breakStart:attBreakStart.value,breakEnd:attBreakEnd.value,note:attNote.value.trim()};
+      const idx=attendance.findIndex(x=>x.date===d); if(idx>=0) attendance[idx]=rec; else attendance.push(rec);
+      attendance.sort((a,b)=>b.date.localeCompare(a.date)); saveAll();
+      attNetSummary.textContent=`Netto: ${(calcAttendanceMinutes(rec)/60).toFixed(2)} h`;
+      renderAttendanceChart();
+    }
+    function stampNow(field) {
+      const now=new Date(), val=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      ({in:attIn,breakStart:attBreakStart,breakEnd:attBreakEnd,out:attOut})[field].value=val;
+      saveAttendanceForm(); showToast(`Segnato ${val}`);
+    }
+    function clearAttendanceDay() { if(!confirm('Cancellare la timbratura?')) return; attendance=attendance.filter(x=>x.date!==attDate.value); saveAll(); loadAttendanceForDate(); renderAttendanceChart(); }
+    function renderAttendanceChart() {
+      const month=attMonth.value||new Date().toISOString().slice(0,7); attMonth.value=month;
+      const [y,m]=month.split('-').map(Number), daysInMonth=new Date(y,m,0).getDate();
+      let totalMin=0, workedDays=0; const daily=[];
+      for(let d=1;d<=daysInMonth;d++){const iso=`${month}-${String(d).padStart(2,'0')}`;const rec=attendance.find(x=>x.date===iso);const mins=rec?calcAttendanceMinutes(rec):0;if(mins>0)workedDays++;totalMin+=mins;daily.push({day:d,iso,hrs:mins/60,rec});}
+      const totalHrs=totalMin/60, avgHrs=workedDays?totalHrs/workedDays:0;
+      const monthLogs=logs.filter(l=>(l.date||'').startsWith(month));
+      const clientHrs=monthLogs.reduce((s,l)=>s+Number(l.hours||0),0), diffHrs=totalHrs-clientHrs;
+      attKpiGrid.innerHTML=`<div class="kpi-card"><div class="kpi-val">${totalHrs.toFixed(1)} h</div><div class="kpi-lbl">Totale mese</div></div><div class="kpi-card"><div class="kpi-val">${workedDays}</div><div class="kpi-lbl">Giorni lavorati</div></div><div class="kpi-card"><div class="kpi-val">${clientHrs.toFixed(1)} h</div><div class="kpi-lbl">Ore a clienti</div></div><div class="kpi-card"><div class="kpi-val">${diffHrs>=0?'+':''}${diffHrs.toFixed(1)} h</div><div class="kpi-lbl">Scostamento</div></div>`;
+      const maxVal=Math.max(10,...daily.map(x=>x.hrs)), barW=18, gap=6, w=daysInMonth*(barW+gap)+32, h=155, baseY=128, avgY=baseY-(avgHrs/maxVal)*105;
+      attChartWrap.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;"><line x1="20" y1="${baseY}" x2="${w-6}" y2="${baseY}" stroke="#dce3dd"/><line x1="20" y1="${avgY}" x2="${w-6}" y2="${avgY}" stroke="#e09f3e" stroke-width="1.5" stroke-dasharray="4,3"/><text x="24" y="${Math.max(12,avgY-4)}" font-size="9" fill="#9c6500">Media ${avgHrs.toFixed(1)}h</text>${daily.map((it,i)=>{const hPx=(it.hrs/maxVal)*105,x=24+i*(barW+gap),y=baseY-hPx;return `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2,hPx)}" rx="3" fill="${it.hrs>=8?'#1e5631':it.hrs>0?'#2d7a46':'#e3e8e4'}"/>${it.day%2===1||daysInMonth<=15?`<text x="${x+barW/2}" y="144" font-size="9" text-anchor="middle" fill="#5c6b62">${it.day}</text>`:''}`;}).join('')}</svg>`;
+      const recs=daily.filter(x=>x.rec&&(x.rec.in||x.rec.out||x.rec.note)).reverse();
+      attList.innerHTML = recs.length ? recs.map(({iso,hrs,rec})=>`<div class="list-item"><div class="list-item-head"><div><div class="list-item-title">${iso}</div><div class="list-item-meta">Entrata: <b>${rec.in||'--:--'}</b> • Pausa: <b>${rec.breakStart||'--:--'}–${rec.breakEnd||'--:--'}</b> • Uscita: <b>${rec.out||'--:--'}</b>${rec.note?`<br/>${rec.note}`:''}</div></div><span class="badge">${hrs.toFixed(2)} h</span></div><div class="list-item-actions"><button class="btn btn-sm btn-secondary" onclick="attDate.value='${iso}';loadAttendanceForDate();">Modifica</button></div></div>`).join('') : '<div style="text-align:center;color:var(--muted);padding:12px;">Nessuna timbratura nel mese.</div>';
+      updateEmployerSummaryBox();
+    }
+    function buildEmployerSummaryText(month) {
+      const [y,m]=month.split('-').map(Number), daysInMonth=new Date(y,m,0).getDate();
+      let totalMin=0, workedDays=0; const dayLines=[];
+      for(let d=1;d<=daysInMonth;d++){const iso=`${month}-${String(d).padStart(2,'0')}`;const rec=attendance.find(x=>x.date===iso);if(!rec||(!rec.in&&!rec.out&&!rec.note))continue;const mins=calcAttendanceMinutes(rec),hrs=mins/60;if(hrs>0)workedDays++;totalMin+=mins;const pausa=(rec.breakStart||rec.breakEnd)?` (pausa ${rec.breakStart||'--:--'}-${rec.breakEnd||'--:--'})`:'';dayLines.push(`• ${iso}: ${rec.in||'--:--'}/${rec.out||'--:--'}${pausa} = ${hrs.toFixed(2)} h${rec.note?' - '+rec.note:''}`);}
+      const totalHrs=totalMin/60, avgHrs=workedDays?totalHrs/workedDays:0, monthLogs=logs.filter(l=>(l.date||'').startsWith(month)), clientHrs=monthLogs.reduce((s,l)=>s+Number(l.hours||0),0), diffHrs=totalHrs-clientHrs;
+      const byClient={}; monthLogs.forEach(l=>{byClient[l.client]=(byClient[l.client]||0)+Number(l.hours||0);});
+      const clientLines=Object.entries(byClient).sort((a,b)=>b[1]-a[1]).map(([n,h])=>`• ${n}: ${h.toFixed(2)} h`);
+      return [`RIEPILOGO ORE MENSILI — ${month}`,`Giorni lavorati: ${workedDays}`,`Totale presenze nette: ${totalHrs.toFixed(2)} h (media ${avgHrs.toFixed(2)} h/giorno)`,`Ore imputate a clienti: ${clientHrs.toFixed(2)} h`,`Scostamento: ${diffHrs>=0?'+':''}${diffHrs.toFixed(2)} h`,'', 'Dettaglio per cliente:', clientLines.length?clientLines.join('\n'):'• Nessuna lavorazione','', 'Dettaglio cartellino:', dayLines.length?dayLines.join('\n'):'• Nessuna timbratura'].join('\n');
+    }
+    function updateEmployerSummaryBox() { const month=attMonth.value||new Date().toISOString().slice(0,7); employerSummaryText.value=buildEmployerSummaryText(month); }
+    async function copyEmployerSummary() { updateEmployerSummaryBox(); try{await navigator.clipboard.writeText(employerSummaryText.value);showToast('Riepilogo copiato');}catch{employerSummaryText.select();document.execCommand('copy');showToast('Riepilogo copiato');} }
+    function printEmployerSummary() { updateEmployerSummaryBox(); window.print(); }
+    function exportAttendanceCSV() {
+      const sep=';', head=['Data','Entrata','Inizio Pausa','Fine Pausa','Uscita','Ore Nette','Note'].join(sep);
+      const rows=attendance.map(r=>[r.date,r.in||'',r.breakStart||'',r.breakEnd||'',r.out||'',(calcAttendanceMinutes(r)/60).toFixed(2).replace('.',','),(r.note||'').replace(/\n/g,' ')].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(sep));
+      const blob=new Blob(['\uFEFF'+[head,...rows].join('\n')],{type:'text/csv;charset=utf-8;'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`presenze_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    }
+
+    /* EXPORT / IMPORT */
     function exportCSV() {
-      const sep = ';';
-      const head = ['Data', 'Cliente', 'Campi', 'Lavorazione', 'Ore', 'Mezzo', 'Attrezzo', 'Note'].join(sep);
-      const rows = logs.map(l => [
-        l.date, l.client, l.fields || '', l.task, String(l.hours).replace('.', ','),
-        l.machineName || '', l.implementName || '', (l.notes || '').replace(/\n/g, ' ')
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(sep));
-      const blob = new Blob(['\uFEFF' + [head, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `agriregistro_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
+      const sep=';', head=['Data','Cliente','Campi','Lavorazione','Ore','Mezzo','Attrezzo','Note'].join(sep);
+      const rows=logs.map(l=>[l.date,l.client,l.fields||'',l.task,String(l.hours).replace('.',','),l.machineName||'',l.implementName||'',(l.notes||'').replace(/\n/g,' ')].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(sep));
+      const blob=new Blob(['\uFEFF'+[head,...rows].join('\n')],{type:'text/csv;charset=utf-8;'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`agriregistro_${new Date().toISOString().slice(0,10)}.csv`; a.click();
     }
-
     function exportJSON() {
-      const data = { fields, logs, fleet, perticaUnit, exportedAt: new Date().toISOString() };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `agriregistro_backup_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
+      const blob=new Blob([JSON.stringify({clients,fields,logs,fleet,attendance,perticaUnit,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`agriregistro_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
     }
-
     function importJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          if (Array.isArray(data.fields)) fields = data.fields;
-          if (Array.isArray(data.logs)) logs = data.logs;
-          if (Array.isArray(data.fleet)) fleet = data.fleet;
-          if (data.perticaUnit) {
-            perticaUnit = data.perticaUnit;
-            localStorage.setItem(LS_UNIT, perticaUnit);
-            document.getElementById('perticaSelect').value = perticaUnit;
-          }
-          saveAll();
-          updateClientsDatalist();
-          populateFleetSelects();
-          renderMapPolygons();
-          renderFieldsList();
-          renderFleetList();
-          renderLogsList();
-          renderSummary();
-          renderTimerFieldList();
-          showToast('Backup ripristinato!');
-        } catch {
-          showToast('File JSON non valido');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
+      const file=e.target.files[0]; if(!file) return; const reader=new FileReader();
+      reader.onload=()=>{ try{
+        const d=JSON.parse(reader.result);
+        if(Array.isArray(d.clients))clients=d.clients; if(Array.isArray(d.fields))fields=d.fields; if(Array.isArray(d.logs))logs=d.logs; if(Array.isArray(d.fleet))fleet=d.fleet; if(Array.isArray(d.attendance))attendance=d.attendance;
+        if(d.perticaUnit){perticaUnit=d.perticaUnit;localStorage.setItem(LS_UNIT,perticaUnit);perticaSelect.value=perticaUnit;}
+        saveAll(); updateClientsDatalist(); populateFleetSelects(); renderMapPolygons(); renderClientsList(); renderFieldsList(); renderFleetList(); renderLogsList(); renderSummary(); renderTimerFieldList(); loadAttendanceForDate(); renderAttendanceChart();
+        showToast('Backup ripristinato!');
+      }catch{showToast('JSON non valido');} };
+      reader.readAsText(file); e.target.value='';
     }
 
-    /* ============================
-       INIT
-    ============================ */
     document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('perticaSelect').value = perticaUnit;
-      updateClientsDatalist();
-      populateFleetSelects();
-      initMap();
-      loadTimerInputs();
-      renderTimerUI();
-      timerInterval = setInterval(renderTimerUI, 1000);
-      renderFieldsList();
-      renderFleetList();
-      renderLogsList();
-      renderSummary();
+      perticaSelect.value = perticaUnit;
+      attMonth.value = new Date().toISOString().slice(0,7);
+      updateClientsDatalist(); populateFleetSelects(); initMap(); loadTimerInputs(); renderTimerUI();
+      setInterval(renderTimerUI, 1000);
+      renderClientsList(); renderFieldsList(); renderFleetList(); renderLogsList(); renderSummary();
+      loadAttendanceForDate(); renderAttendanceChart();
     });
   </script>
 </body>
